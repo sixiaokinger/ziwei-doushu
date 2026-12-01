@@ -16,6 +16,7 @@ import { BRANCHES } from '@/lib/ziwei/constants';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [saved, setSaved] = useState<BirthFormState>();
+  const [activePerson, setActivePerson] = useState<Person>();
   const archive = useArchive();
   const { settings, ready: settingsReady } = useSettings();
   const [creating, setCreating] = useState(false);
@@ -58,6 +59,7 @@ export default function ChartPage() {
     try {
       setChart(generateSettingsChart(person.birth, settings.chart));
       setSaved(person.birth);
+      setActivePerson(person);
       setRevision((v) => v + 1);
       setError('');
       try {
@@ -141,6 +143,7 @@ export default function ChartPage() {
   const lunar = chart.lunarInfo;
   const workspaceProps = {
     chart,
+    person: activePerson,
     solarTime: solarText,
     gengYearSihua: settings.chart.gengYearSihua,
   };

@@ -2,22 +2,31 @@ import { openDB, type DBSchema } from 'idb';
 import type { BirthFormState } from '@/components/BirthForm';
 import { formToBirthInfo } from '@/lib/ziwei/share';
 import { createPerson, sortEvents, type Person } from './types';
+import type { Conversation } from '../ai/types';
 
 interface ArchiveDB extends DBSchema {
   persons: { key: string; value: Person };
   meta: { key: string; value: string };
+  conversations: { key: string; value: Conversation; indexes: { 'by-person': string } };
 }
 export const LEGACY_KEY = 'ziwei-last-birth';
 export const LAST_PERSON_KEY = 'lastPersonId';
 function database() {
-  return openDB<ArchiveDB>('ziwei-archive', 1, {
-    upgrade(db) {
-      db.createObjectStore('persons', { keyPath: 'id' });
-      db.createObjectStore('meta');
+  return openDB<ArchiveDB>('ziwei-archive', 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        db.createObjectStore('persons', { keyPath: 'id' });
+        db.createObjectStore('meta');
+      }
+      if (oldVersion < 2)
+        db.createObjectStore('conversations', { keyPath: 'id' }).createIndex(
+          'by-person',
+          'personId',
+        );
     },
   });
 }
-async function usingDB<T>(action: (db: Awaited<ReturnType<typeof database>>) => Promise<T>) {
+export async function usingDB<T>(action: (db: Awaited<ReturnType<typeof database>>) => Promise<T>) {
   const db = await database();
   try {
     return await action(db);
@@ -41,7 +50,14 @@ export async function put(person: Person) {
   });
   return next;
 }
-export const remove = (id: string) => usingDB((db) => db.delete('persons', id));
+export const remove = (id: string) =>
+  usingDB(async (db) => {
+    const tx = db.transaction(['persons', 'conversations'], 'readwrite');
+    for (const key of await tx.objectStore('conversations').index('by-person').getAllKeys(id))
+      await tx.objectStore('conversations').delete(key);
+    await tx.objectStore('persons').delete(id);
+    await tx.done;
+  });
 
 export function parseLegacy(raw: string): BirthFormState {
   const value = JSON.parse(raw);

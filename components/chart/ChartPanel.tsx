@@ -1,3 +1,5 @@
+import type { Person } from '../../lib/archive/types';
+import Chat from '../ai/Chat';
 import type { GengYearSihua } from '../../lib/ziwei/school-config';
 import { useMemo } from 'react';
 import type { ZiweiChart } from '../../lib/ziwei/types';
@@ -15,6 +17,8 @@ export const PANEL_TABS = ['宫位详情', '格局', '运限', 'AI'] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 export default function ChartPanel({
   chart,
+  person,
+  solarTime,
   gengYearSihua,
   selected,
   time,
@@ -22,6 +26,8 @@ export default function ChartPanel({
   onTab,
 }: {
   chart: ZiweiChart;
+  person?: Person;
+  solarTime?: string;
   gengYearSihua?: GengYearSihua;
   selected: number;
   time: TimeSelection;
@@ -151,12 +157,18 @@ export default function ChartPanel({
             {!hits.length && <p>当前无命中</p>}
           </>
         )}
-        {tab === 'AI' && (
-          <div className="chart-ai-placeholder">
-            <strong>AI</strong>
-            <p>AI 对话将在后续阶段接入</p>
-          </div>
-        )}
+        {tab === 'AI' &&
+          (person ? (
+            <Chat
+              chart={chart}
+              person={person}
+              solarTime={solarTime}
+              selected={selected}
+              focus={`${palace.name}；${time.level}；大限${chart.daXians[time.dx]?.startAge ?? '童限'}–${chart.daXians[time.dx]?.endAge ?? ''}岁；流年${time.year}；流月${time.month}；流日${time.day}；叠加四化${JSON.stringify(layers)}`}
+            />
+          ) : (
+            <p>请先选择人物档案。</p>
+          ))}
       </div>
     </aside>
   );

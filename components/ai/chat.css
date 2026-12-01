@@ -1,0 +1,266 @@
+.ai-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  height: 100%;
+  color: var(--ink);
+}
+.ai-chat button,
+.ai-chat select {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 6px 10px;
+  color: var(--ink);
+}
+.ai-chat button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ai-chat :is(button, select, textarea, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ai-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ai-toolbar select {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.ai-mode {
+  display: flex;
+}
+.ai-mode button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-inverse);
+}
+.ai-fixed,
+.ai-answer footer {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.ai-conversations {
+  font-size: 12px;
+}
+.ai-messages {
+  flex: 1;
+  min-height: 100px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ai-empty {
+  margin: 40px 4px;
+  color: var(--ink-3);
+}
+.ai-turn {
+  margin: 12px 0 20px;
+}
+.ai-question {
+  background: var(--accent-soft);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  margin: 0 0 16px auto;
+  width: fit-content;
+  max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-answer {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.ai-avatar {
+  color: var(--accent);
+}
+.ai-answer footer {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 12px;
+}
+.ai-answer details {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.ai-reasoning {
+  white-space: pre-wrap;
+  color: var(--ink-2);
+}
+.ai-markdown p {
+  margin: 8px 0;
+}
+.ai-markdown :is(ul, ol) {
+  padding-left: 22px;
+  list-style: revert;
+}
+.ai-markdown pre {
+  overflow: auto;
+  padding: 8px;
+  background: var(--surface);
+}
+.ai-markdown table {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.ai-markdown :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.ai-markdown a {
+  color: var(--accent);
+}
+.ai-warning {
+  color: var(--hua-ji);
+}
+.ai-shortcuts {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.ai-shortcuts button {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.ai-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.ai-composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 70px;
+  max-height: 200px;
+  background: transparent;
+  color: var(--ink);
+}
+.ai-composer button {
+  background: var(--accent);
+  color: var(--on-inverse);
+}
+.ai-chart-links {
+  font-size: 12px;
+}
+.ai-chart-links a {
+  display: block;
+  border: 1px solid var(--line);
+  padding: 6px;
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+}
+.ai-context {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(680px, 100%);
+  max-width: 100%;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.ai-context::backdrop {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.ai-context header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-context details {
+  margin-top: 16px;
+}
+.ai-context pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 12px;
+}
+.chart-panel-body:has(.ai-chat:not([hidden])) {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ai-chat[hidden] {
+  display: none;
+}
+.ai-page {
+  height: 100dvh;
+  max-width: 960px;
+  margin: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-page > header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ai-page h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.ai-page .ai-chat {
+  flex: 1;
+}
+.ai-person {
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+}
+.ai-person span {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  margin-left: 12px;
+}
+@media (max-width: 1023px) {
+  .ai-page {
+    position: relative;
+  }
+  .ai-page > header {
+    min-height: 40px;
+    padding-right: 160px;
+  }
+  .ai-page .ai-chat > .ai-toolbar:first-child {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 155px;
+  }
+  .shell-ai .shell-bottom-nav {
+    display: none;
+  }
+  .shell-ai .shell-content {
+    padding-bottom: 0;
+  }
+  .ai-page {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .ai-answer {
+    font-size: 16px;
+  }
+  .ai-chart-links {
+    font-size: 14px;
+  }
+}

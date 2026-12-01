@@ -17,7 +17,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     pathname === href || pathname.startsWith(`${href}/`) ? ('page' as const) : undefined;
 
   return (
-    <div className="app-shell bg-bg text-ink">
+    <div className={`app-shell bg-bg text-ink${pathname.startsWith('/ai') ? ' shell-ai' : ''}`}>
       <a href="#app-content" className="shell-skip-link">
         跳到内容
       </a>
