@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import PalaceCell from '../../components/PalaceCell';
+import PalaceCard from '../../components/chart/PalaceCard';
 import { generateChart } from '../../lib/ziwei/algorithm';
 import type { BirthInfo } from '../../lib/ziwei/types';
 
@@ -19,7 +19,7 @@ let minorCount = 0;
 for (const birth of samples) {
   const chart = generateChart(birth);
   for (const palace of chart.palaces) {
-    const html = renderToStaticMarkup(React.createElement(PalaceCell, { palace }));
+    const html = renderToStaticMarkup(React.createElement(PalaceCard, { palace }));
     for (const star of palace.stars) {
       assert.ok(html.includes(star.name), `${palace.name} is missing ${star.name}`);
       if (star.type === 'minor') minorCount++;
@@ -29,9 +29,9 @@ for (const birth of samples) {
 assert.ok(minorCount > 0, 'samples must exercise minor stars');
 
 const palace = generateChart(samples[0]).palaces[0];
-const html = renderToStaticMarkup(React.createElement(PalaceCell, {
+const html = renderToStaticMarkup(React.createElement(PalaceCard, {
   palace: { ...palace, stars: [{ name: '测试杂耀', type: 'minor', brightnessRaw: '庙', siHua: '禄' }] },
 }));
-assert.match(html, /测试杂耀\[庙\]/, 'minor star brightness should be visible');
+assert.match(html, /测试杂耀<small>庙<\/small>/, 'minor star brightness should be visible');
 assert.match(html, />禄<\//, 'minor star sihua should be visible when present');
-console.log(`PalaceCell renders all stars in ${samples.length} charts, including ${minorCount} minor stars`);
+console.log(`PalaceCard renders all stars in ${samples.length} charts, including ${minorCount} minor stars`);

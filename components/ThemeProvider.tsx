@@ -1,50 +1,37 @@
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
-
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useSettings } from '@/lib/settings/useSettings';
+import { loadSettings, saveSettings, type AppSettings } from '@/lib/settings/store';
 export type Theme = 'dark' | 'light';
-
+type Preference = AppSettings['appearance']['theme'];
 const ThemeContext = createContext<{
   theme: Theme;
   toggle: () => void;
-}>({ theme: 'dark', toggle: () => {} });
-
-function getInitialTheme(): Theme {
-  if (typeof document !== 'undefined') {
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'light' || attr === 'dark') return attr;
-  }
-  return 'dark';
-}
-
+  preview: (value: Preference | null) => void;
+}>({ theme: 'light', toggle: () => {}, preview: () => {} });
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [mounted, setMounted] = useState(false);
-
+  const { settings } = useSettings();
+  const [override, setOverride] = useState<Preference | null>(null);
+  const [systemDark, setSystemDark] = useState(false);
   useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem('ziwei-theme') as Theme | null;
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setSystemDark(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
   }, []);
-
+  const preference = override ?? settings.appearance.theme;
+  const theme: Theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
   useEffect(() => {
-    if (!mounted) return;
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    localStorage.setItem('ziwei-theme', theme);
-  }, [theme, mounted]);
-
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  const preview = useCallback((value: Preference | null) => setOverride(value), []);
   const toggle = () => {
-    const root = document.documentElement;
-    root.classList.add('theme-transitioning');
-    setTheme(t => t === 'dark' ? 'light' : 'dark');
-    setTimeout(() => root.classList.remove('theme-transitioning'), 420);
+    const current = loadSettings();
+    saveSettings({ ...current, appearance: { theme: theme === 'dark' ? 'light' : 'dark' } });
   };
-
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, toggle, preview }}>{children}</ThemeContext.Provider>
   );
 }
-
 export const useTheme = () => useContext(ThemeContext);

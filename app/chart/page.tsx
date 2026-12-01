@@ -1,63 +1,179 @@
 'use client';
-import { useState } from 'react';
-import BirthForm from '@/components/BirthForm';
-import ChartBoard from '@/components/ChartBoard';
-import InsightPanel from '@/components/InsightPanel';
-import { generateChart } from '@/lib/ziwei/algorithm';
-import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
-
-/**
- * 命盘页 —— 开源版「排盘引擎 Demo」
- *
- * 这是一个最小可运行示例：用本仓库的排盘引擎 generateChart() 配合基础 UI
- * 组件，渲染一张完整紫微命盘 + 基础解读，并支持本命 / 大限 / 流年切换。
- *
- * 说明：线上商业版的完整交互界面（重设计的新 UI、AI 流式解读、合盘、分享
- * 卡片等）不在开源范围内；但排盘内核——安星算法、四化、格局识别、古籍库——
- * 完全开放（见 lib/ziwei/*），可自由二次开发出你自己的界面。
- */
+import { formatLunarDate } from '@/lib/view/chart';
+import { useEffect, useState } from 'react';
+import { type BirthFormState } from '@/components/BirthForm';
+import { useArchive } from '@/lib/archive/useArchive';
+import { LAST_PERSON_KEY } from '@/lib/archive/db';
+import type { Person } from '@/lib/archive/types';
+import PersonEditor from '@/components/archive/PersonEditor';
+import PersonPicker from '@/components/archive/PersonPicker';
+import ChartWorkspace from '@/components/chart/ChartWorkspace';
+import { generateSettingsChart } from '@/lib/settings/chart';
+import { useSettings } from '@/lib/settings/useSettings';
+import { calculateTrueSolarTime } from '@/lib/ziwei/true-solar-time';
+import type { ZiweiChart } from '@/lib/ziwei/types';
+import { BRANCHES } from '@/lib/ziwei/constants';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
-  const [selectedPalace, setSelectedPalace] = useState<Palace | null>(null);
+  const [saved, setSaved] = useState<BirthFormState>();
+  const archive = useArchive();
+  const { settings, ready: settingsReady } = useSettings();
+  const [creating, setCreating] = useState(false);
+  const [requestedId, setRequestedId] = useState<string | null>();
+  const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
 
-  // ── 未起盘：展示出生信息表单 ──
-  if (!chart) {
+  useEffect(() => {
+    const read = () => {
+      const queryId = new URLSearchParams(location.search).get('id');
+      let last: string | null = null;
+      try {
+        last = localStorage.getItem(LAST_PERSON_KEY);
+      } catch {
+        /* ID persistence is optional. */
+      }
+      setRequestedId(queryId || last);
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
+  }, []);
+  useEffect(() => {
+    if (!settingsReady || !archive.ready || requestedId === undefined) return;
+    const person = archive.persons.find((p) => p.id === requestedId);
+    const explicit = new URLSearchParams(location.search).has('id');
+    if (person) loadPerson(person);
+    else if (!explicit && archive.persons[0]) loadPerson(archive.persons[0]);
+    else {
+      setChart(null);
+      setSaved(undefined);
+      if (requestedId) setError('该档案不存在或已删除，请选择其他档案。');
+      if (!archive.persons.length && !explicit) setCreating(true);
+    }
+    setReady(true);
+  }, [settingsReady, settings.chart, archive.ready, archive.persons, requestedId]);
+  function loadPerson(person: Person) {
+    try {
+      setChart(generateSettingsChart(person.birth, settings.chart));
+      setSaved(person.birth);
+      setRevision((v) => v + 1);
+      setError('');
+      try {
+        localStorage.setItem(LAST_PERSON_KEY, person.id);
+      } catch {
+        setError('命盘已加载；最近查看的人物未保存。');
+      }
+    } catch (e) {
+      setChart(null);
+      setError(e instanceof Error ? e.message : '该档案无法排盘，请检查出生信息。');
+    }
+  }
+  function selectPerson(person: Person) {
+    history.pushState(null, '', `?id=${encodeURIComponent(person.id)}`);
+    setRequestedId(person.id);
+    loadPerson(person);
+    setEditing(false);
+  }
+  const overlays = (
+    <>
+      {editing && (
+        <PersonPicker
+          persons={archive.persons}
+          onSelect={selectPerson}
+          onCreate={() => {
+            setEditing(false);
+            setCreating(true);
+          }}
+          onClose={() => setEditing(false)}
+        />
+      )}
+      {creating && (
+        <PersonEditor
+          onClose={() => setCreating(false)}
+          onSave={async (p) => {
+            await archive.put(p);
+            selectPerson(p);
+          }}
+        />
+      )}
+    </>
+  );
+  const solar =
+    saved && !saved.unknownTime
+      ? calculateTrueSolarTime({
+          year: Number(saved.year),
+          month: Number(saved.month),
+          day: Number(saved.day),
+          clockHour: Number(saved.clockHour),
+          clockMinute: Number(saved.clockMinute),
+          longitude: saved.province ? saved.longitude : undefined,
+        })
+      : null;
+  const solarText = solar
+    ? `${String(solar.hour).padStart(2, '0')}:${String(solar.minute).padStart(2, '0')}:${String(solar.second).padStart(2, '0')} ${BRANCHES[solar.branch]}时`
+    : '时辰不详';
+  if (!ready) return <main className="chart-entry">正在恢复命盘…</main>;
+  if (!chart)
     return (
-      <main style={{ maxWidth: 720, margin: '0 auto', padding: '48px 20px' }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>紫微斗数排盘</h1>
-        <p style={{ color: '#888', marginBottom: 32, fontSize: 14, lineHeight: 1.7 }}>
-          输入出生年月日时，开源排盘引擎即时生成命盘。
-          <br />
-          （本页为引擎 Demo，完整商业版界面不在开源范围；排盘内核完全开放。）
+      <main className="chart-entry">
+        <h1>紫微斗数排盘</h1>
+        {(error || archive.error) && <p role="alert">{error || archive.error}</p>}
+        <p className="mb-5">
+          {archive.persons.length
+            ? '选择一份档案开始排盘。'
+            : '新建第一份档案，保存出生信息并排盘。'}
         </p>
-        <BirthForm onSubmit={(info: BirthInfo) => setChart(generateChart(info))} />
+        <div className="archive-actions">
+          <button className="archive-primary" onClick={() => setCreating(true)}>
+            新建档案
+          </button>
+          {!!archive.persons.length && (
+            <button className="archive-button" onClick={() => setEditing(true)}>
+              选择档案
+            </button>
+          )}
+        </div>
+        {overlays}
       </main>
     );
-  }
-
-  // ── 已起盘：命盘 + 解读 ──
+  const lunar = chart.lunarInfo;
+  const workspaceProps = {
+    chart,
+    solarTime: solarText,
+    gengYearSihua: settings.chart.gengYearSihua,
+  };
   return (
-    <main style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 16px' }}>
-      <button
-        type="button"
-        onClick={() => { setChart(null); setSelectedPalace(null); }}
-        style={{
-          marginBottom: 16, padding: '6px 14px', cursor: 'pointer',
-          border: '1px solid #ccc', borderRadius: 8, background: 'transparent',
-        }}
-      >
-        ← 重新起盘
-      </button>
-
-      <div
-        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]"
-        style={{
-          gap: 20, marginTop: 16, alignItems: 'start',
-        }}
-      >
-        <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
-        <InsightPanel chart={chart} selectedPalace={selectedPalace} />
-      </div>
+    <main className="chart-page">
+      <header className="chart-heading">
+        <div>
+          <h1>
+            {saved?.name.trim() || '未命名'} · {chart.birthInfo.gender === 'male' ? '男' : '女'}
+          </h1>
+          <button type="button" onClick={() => setEditing(true)}>
+            切换命盘 ▾
+          </button>
+        </div>
+        <p>
+          <span>
+            公历 {saved?.year}-{saved?.month}-{saved?.day}{' '}
+            {saved?.unknownTime
+              ? '时辰不详'
+              : `${saved?.clockHour.padStart(2, '0')}:${saved?.clockMinute.padStart(2, '0')}`}
+          </span>
+          <span>农历 {formatLunarDate(lunar)}</span>
+          <span>{chart.birthInfo.city || chart.birthInfo.province || '出生地未填写'}</span>
+          <span>真太阳时 {solarText}</span>
+          <span>{chart.wuxingJuName}</span>
+          <span>
+            命主 {chart.mingZhu} / 身主 {chart.shenZhu}
+          </span>
+        </p>
+      </header>
+      {(error || archive.error) && <p role="alert">{error || archive.error}</p>}
+      <ChartWorkspace key={revision} {...workspaceProps} />
+      {overlays}
     </main>
   );
 }

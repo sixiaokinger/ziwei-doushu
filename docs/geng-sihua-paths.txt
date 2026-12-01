@@ -1,0 +1,373 @@
+Four-transform read-path audit (line numbers after implementation)
+Scope: repository TS/TSX/JS/MJS, excluding dependencies and generated build outputs.
+Matches include declarations/comments for conservative completeness.
+No lib/ziwei files or engine regression tests were edited in this task.
+
+app/chart/page.tsx
+Handling: Archive and chart share generateSettingsChart. Forward replaced chart and selected variant to workspace.
+app/chart/page.tsx:11  import { generateSettingsChart } from '@/lib/settings/chart';
+app/chart/page.tsx:59  setChart(generateSettingsChart(person.birth, settings.chart));
+app/chart/page.tsx:145  gengYearSihua: settings.chart.gengYearSihua,
+
+app/settings/page.tsx
+Handling: Expose four active settings including five Geng variants and provenance caveat; hide six inactive settings.
+app/settings/page.tsx:41  gengYearSihua: '选择庚年禄、权、科、忌对应的星曜。',
+app/settings/page.tsx:143  {(key === 'gengYearSihua' ? GENG_OPTIONS : SCHOOL_OPTIONS[key]).map((o, i) => (
+app/settings/page.tsx:152  {key === 'gengYearSihua' && ' 各派说法无定论，出处为二手资料'}
+
+components/ChartSummary.tsx
+Handling: Legacy prop-only consumer; no current page import/call path. Reads supplied chart/star; no private fixed-table lookup or change required.
+components/ChartSummary.tsx:5  import { detectPatterns, getMingGongSummary } from '@/lib/ziwei/patterns';
+components/ChartSummary.tsx:19  const patterns = detectPatterns(chart);
+components/ChartSummary.tsx:23  const siHuaSummary: { name: string; siHua: string; palaceName: string }[] = [];
+components/ChartSummary.tsx:26  if (star.siHua) {
+components/ChartSummary.tsx:27  siHuaSummary.push({ name: star.name, siHua: star.siHua, palaceName: palace.name });
+components/ChartSummary.tsx:31  const siHuaOrder = ['禄', '权', '科', '忌'];
+components/ChartSummary.tsx:32  siHuaSummary.sort((a, b) => siHuaOrder.indexOf(a.siHua) - siHuaOrder.indexOf(b.siHua));
+components/ChartSummary.tsx:113  {siHuaSummary.length > 0 && (
+components/ChartSummary.tsx:125  {siHuaSummary.map(({ name, siHua, palaceName }) => {
+components/ChartSummary.tsx:132  const c = colors[siHua] || colors['禄'];
+components/ChartSummary.tsx:134  <div key={name + siHua}
+components/ChartSummary.tsx:141  <span className="font-bold">化{siHua}</span>
+
+components/PatternsCard.tsx
+Handling: Prop-only legacy consumer with no active page caller; reads the supplied chart without a private fixed table.
+components/PatternsCard.tsx:4  import { detectPatterns } from '@/lib/ziwei/patterns';
+components/PatternsCard.tsx:14  const patterns = detectPatterns(chart);
+
+components/ShareCardCanvas.tsx
+Handling: Legacy prop-only consumer; no current page import/call path. Reads supplied chart/star; no private fixed-table lookup or change required.
+components/ShareCardCanvas.tsx:178  {s.name}{s.siHua ? <span style={{ fontSize: '8px', color: '#c45a2d', marginLeft: '1px' }}>{s.siHua}</span> : ''}
+
+components/StarDetailPanel.tsx
+Handling: Legacy prop-only consumer; no current page import/call path. Reads supplied chart/star; no private fixed-table lookup or change required.
+components/StarDetailPanel.tsx:172  const siHuaColors: Record<string, string> = {
+components/StarDetailPanel.tsx:203  {star.siHua && (
+components/StarDetailPanel.tsx:204  <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${siHuaColors[star.siHua] || ''}`}>
+components/StarDetailPanel.tsx:205  化{star.siHua}
+
+components/chart/ChartGrid.tsx
+Handling: Active display: pass the same replaced chart throughout; explicit selected variant reaches grid/panel time layers.
+components/chart/ChartGrid.tsx:1  import type { GengYearSihua } from '../../lib/ziwei/school-config';
+components/chart/ChartGrid.tsx:17  gengYearSihua,
+components/chart/ChartGrid.tsx:24  gengYearSihua?: GengYearSihua;
+components/chart/ChartGrid.tsx:32  const layers = getTimeLayers(chart, time, gengYearSihua);
+components/chart/ChartGrid.tsx:103  p.stars.filter((s) => s.siHua).map((s) => <StarText key={s.name} star={s} />),
+
+components/chart/ChartPanel.tsx
+Handling: Active display: pass the same replaced chart throughout; explicit selected variant reaches grid/panel time layers.
+components/chart/ChartPanel.tsx:1  import type { GengYearSihua } from '../../lib/ziwei/school-config';
+components/chart/ChartPanel.tsx:5  import { detectPatterns } from '../../lib/ziwei/patterns';
+components/chart/ChartPanel.tsx:6  import { getCurrentDingZa } from '../../lib/ziwei/patterns-dingza';
+components/chart/ChartPanel.tsx:18  gengYearSihua,
+components/chart/ChartPanel.tsx:25  gengYearSihua?: GengYearSihua;
+components/chart/ChartPanel.tsx:31  const patterns = useMemo(() => detectPatterns(chart), [chart]);
+components/chart/ChartPanel.tsx:34  getCurrentDingZa(chart).filter(
+components/chart/ChartPanel.tsx:41  const layers = getTimeLayers(chart, time, gengYearSihua);
+components/chart/ChartPanel.tsx:131  p.stars.filter((s) => s.siHua).map((s) => `${s.name}化${s.siHua}`),
+
+components/chart/ChartWorkspace.tsx
+Handling: Active display: pass the same replaced chart throughout; explicit selected variant reaches grid/panel time layers.
+components/chart/ChartWorkspace.tsx:2  import type { GengYearSihua } from '../../lib/ziwei/school-config';
+components/chart/ChartWorkspace.tsx:11  gengYearSihua,
+components/chart/ChartWorkspace.tsx:15  gengYearSihua?: GengYearSihua;
+components/chart/ChartWorkspace.tsx:26  gengYearSihua={gengYearSihua}
+components/chart/ChartWorkspace.tsx:38  gengYearSihua={gengYearSihua}
+
+components/chart/PalaceCard.tsx
+Handling: Active display: pass the same replaced chart throughout; explicit selected variant reaches grid/panel time layers.
+components/chart/PalaceCard.tsx:17  {star.siHua && <span className={`sihua-badge ${huaClass[star.siHua]}`}>{star.siHua}</span>}
+components/chart/PalaceCard.tsx:24  className={`sihua-badge ${huaClass[hua as keyof typeof huaClass]}`}
+
+lib/settings/chart.ts
+Handling: Shared chart/archive entry: generate engine chart then applyGengYearSihua; six hidden config fields ignored.
+lib/settings/chart.ts:6  import { applyGengYearSihua } from '../view/sihua';
+lib/settings/chart.ts:11  'gengYearSihua',
+lib/settings/chart.ts:13  export function generateSettingsChart(form: BirthFormState, config: SchoolConfig) {
+lib/settings/chart.ts:29  return applyGengYearSihua(
+lib/settings/chart.ts:31  config.gengYearSihua,
+
+lib/view/chart.ts
+Handling: Active view boundary: clone/relabel Geng natal stars; resolve each time-layer stem independently; borrowed stars read opposite palace of replaced chart.
+lib/view/chart.ts:1  import type { GengYearSihua } from '../ziwei/school-config';
+lib/view/chart.ts:2  import { getViewSiHuaByStem } from './sihua';
+lib/view/chart.ts:3  import type { Palace, Star, SiHua, ZiweiChart } from '../ziwei/types';
+lib/view/chart.ts:12  getDaXianSiHua,
+lib/view/chart.ts:13  getLiuNianSiHua,
+lib/view/chart.ts:14  getLiuYueSiHua,
+lib/view/chart.ts:15  getLiuRiSiHua,
+lib/view/chart.ts:17  } from '../ziwei/sihua';
+lib/view/chart.ts:103  variant: GengYearSihua = 'GYWYT',
+lib/view/chart.ts:105  const transforms = (layer: { stemIndex: number }) => getViewSiHuaByStem(layer.stemIndex, variant);
+lib/view/chart.ts:107  const layers: { label: string; transforms: Record<SiHua, string> }[] = [];
+lib/view/chart.ts:108  const dx = getDaXianSiHua(chart, time.dx, time.year);
+lib/view/chart.ts:110  const year = getLiuNianSiHua(time.year);
+lib/view/chart.ts:116  getLiuYueSiHua(year.stemIndex, Math.abs(time.month), {
+lib/view/chart.ts:124  depth >= 4 ? getLiuRiSiHua(time.year, Math.abs(time.month), time.day, time.month < 0) : null;
+
+lib/view/sihua.ts
+Handling: Active view boundary: clone/relabel Geng natal stars; resolve each time-layer stem independently; borrowed stars read opposite palace of replaced chart.
+lib/view/sihua.ts:1  import type { SiHua, ZiweiChart } from '../ziwei/types';
+lib/view/sihua.ts:2  import type { GengYearSihua } from '../ziwei/school-config';
+lib/view/sihua.ts:3  import { SCHOOL_SIHUA_GENG_VARIANTS, SCHOOL_STAR_ID_TO_NAME } from '../ziwei/school-data';
+lib/view/sihua.ts:4  import { getSiHuaByStem } from '../ziwei/sihua';
+lib/view/sihua.ts:6  export function getViewSiHuaByStem(
+lib/view/sihua.ts:8  variant: GengYearSihua = 'GYWYT',
+lib/view/sihua.ts:9  ): Record<SiHua, string> {
+lib/view/sihua.ts:10  if (stem !== 6) return getSiHuaByStem(stem);
+lib/view/sihua.ts:11  const [, lu, quan, ke, ji] = SCHOOL_SIHUA_GENG_VARIANTS[variant];
+lib/view/sihua.ts:21  export function applyGengYearSihua(chart: ZiweiChart, variant: GengYearSihua): ZiweiChart {
+lib/view/sihua.ts:25  Object.entries(getViewSiHuaByStem(6, variant)).map(([hua, name]) => [name, hua as SiHua]),
+lib/view/sihua.ts:29  delete star.siHua;
+lib/view/sihua.ts:31  if (hua) star.siHua = hua;
+
+lib/ziwei/algorithm.ts
+Handling: Preserve iztro mutagen -> Star.siHua. generateSettingsChart applies an immutable view copy after engine generation.
+lib/ziwei/algorithm.ts:8  import type { BirthInfo, LunarInfo, Star, Palace, DaXian, DaXianSiHua, ZiweiChart } from './types';
+lib/ziwei/algorithm.ts:14  // import { detectSelfSihua, getSiHuaByStem } from './sihua';
+lib/ziwei/algorithm.ts:525  siHua:         s.mutagen as Star['siHua'],
+lib/ziwei/algorithm.ts:537  siHua:         s.mutagen as Star['siHua'],
+lib/ziwei/algorithm.ts:553  siHua:         s.mutagen as Star['siHua'],
+lib/ziwei/algorithm.ts:630  // 不再生成 daXians[].siHua / stemIndex / stemName（飞星派字段已下线）
+
+lib/ziwei/constants.ts
+Handling: Preserve SI_HUA_TABLE. Non-Geng view layers still use getSiHuaByStem.
+lib/ziwei/constants.ts:47  export const SI_HUA_TABLE: Record<number, [string, string, string, string]> = {
+
+lib/ziwei/db-analysis.ts
+Handling: Read-only types/reference/config data or comments; no engine edit. school-data variants supply the view table.
+lib/ziwei/db-analysis.ts:10  * 见 lib/ziwei 下的 algorithm.ts / patterns.ts / sihua.ts 等。
+
+lib/ziwei/patterns-dinggui.ts
+Handling: Preserve detector code. ChartPanel passes the same replaced chart to detectPatterns and getCurrentDingZa; nested detectors read its Star.siHua.
+lib/ziwei/patterns-dinggui.ts:71  palaceAt(c, b).stars.some(s => s.siHua === hua);
+lib/ziwei/patterns-dinggui.ts:407  const huaStars = palaceAt(c, b).stars.filter(s => s.siHua === '权' || s.siHua === '禄');
+
+lib/ziwei/patterns-dingpin.ts
+Handling: Preserve detector code. ChartPanel passes the same replaced chart to detectPatterns and getCurrentDingZa; nested detectors read its Star.siHua.
+lib/ziwei/patterns-dingpin.ts:39  palaceAt(c, branch).stars.some(s => s.siHua === hua);
+
+lib/ziwei/patterns-dingza.ts
+Handling: Preserve detector code. ChartPanel passes the same replaced chart to detectPatterns and getCurrentDingZa; nested detectors read its Star.siHua.
+lib/ziwei/patterns-dingza.ts:14  *   **不要**把本表接进 detectPatterns——把运限格塞进命盘格列表，
+lib/ziwei/patterns-dingza.ts:79  s => JI_STARS.includes(s.name) || (s.type === 'major' && s.siHua && s.siHua !== '忌'),
+lib/ziwei/patterns-dingza.ts:118  const jiInMing = starsAt(c, b).some(s => s.siHua === '忌');
+lib/ziwei/patterns-dingza.ts:121  const hasLu = sf.some(x => starsAt(c, x).some(s => s.name === '禄存' || s.siHua === '禄'));
+lib/ziwei/patterns-dingza.ts:177  starsAt(c, b).some(s => s.name === '禄存' || s.siHua === '禄'));
+lib/ziwei/patterns-dingza.ts:388  export function getCurrentDingZa(chart: ZiweiChart): DingZaHit[] {
+
+lib/ziwei/patterns.ts
+Handling: Preserve detector code. ChartPanel passes the same replaced chart to detectPatterns and getCurrentDingZa; nested detectors read its Star.siHua.
+lib/ziwei/patterns.ts:18  import type { ZiweiChart, Palace, Star, SiHua } from './types';
+lib/ziwei/patterns.ts:101  function getStarSiHua(palace: Palace, starName: string): Star['siHua'] | undefined {
+lib/ziwei/patterns.ts:102  return findStar(palace, starName)?.siHua;
+lib/ziwei/patterns.ts:104  // 四化挂在星曜的 siHua 字段上，不是独立星名——不能用 hasStar / sanFangAllStars 查「化禄」
+lib/ziwei/patterns.ts:105  function palaceHasSiHua(palace: Palace, hua: SiHua): boolean {
+lib/ziwei/patterns.ts:106  return palace.stars.some(s => s.siHua === hua);
+lib/ziwei/patterns.ts:108  function sanFangHasSiHua(chart: ZiweiChart, hua: SiHua): boolean {
+lib/ziwei/patterns.ts:109  return getSanFangPalaces(chart).some(p => palaceHasSiHua(p, hua));
+lib/ziwei/patterns.ts:128  if (getStarSiHua(ming, '紫微') === '权') bonus.push('紫微化权');
+lib/ziwei/patterns.ts:183  if (hasStar(ming, '禄存') || palaceHasSiHua(ming, '禄')) bonus.push('命宫见禄');
+lib/ziwei/patterns.ts:216  if (sanFangHasSiHua(chart, '科')) bonus.push('再会化科');
+lib/ziwei/patterns.ts:251  if (getStarSiHua(tan, '贪狼') === '禄' || getStarSiHua(tan, '贪狼') === '权') bonus.push('贪狼化禄/化权');
+lib/ziwei/patterns.ts:283  if (getStarSiHua(wu, '武曲') === '禄') bonus.push('武曲化禄');
+lib/ziwei/patterns.ts:306  if (sanFangHasSiHua(chart, '禄') || sanFangHasSiHua(chart, '权')) bonus.push('三方有化禄或化权（动得有力）');
+lib/ziwei/patterns.ts:331  if (sanFangHasSiHua(chart, '科')) bonus.push('再会化科');
+lib/ziwei/patterns.ts:355  if (hasStar(lian, '禄存') || getStarSiHua(lian, '廉贞') === '禄') bonus.push('见禄存或廉贞化禄');
+lib/ziwei/patterns.ts:358  if (getStarSiHua(lian, '廉贞') === '忌') breaking.push('廉贞化忌');
+lib/ziwei/patterns.ts:380  if (getStarSiHua(wu, '武曲') === '权') bonus.push('武曲化权');
+lib/ziwei/patterns.ts:381  if (getStarSiHua(wu, '武曲') === '禄') bonus.push('武曲化禄');
+lib/ziwei/patterns.ts:382  if (getStarSiHua(wu, '武曲') === '忌') breaking.push('武曲化忌（武曲化忌为财劫之兆）');
+lib/ziwei/patterns.ts:405  if (getStarSiHua(tong, '天同') === '禄') bonus.push('天同化禄');
+lib/ziwei/patterns.ts:485  if (getStarSiHua(ju, '巨门') === '禄' || getStarSiHua(ju, '巨门') === '权') bonus.push('巨门化禄/化权（口才生财）');
+lib/ziwei/patterns.ts:486  if (getStarSiHua(ju, '巨门') === '忌') breaking.push('巨门化忌（口舌官非）');
+lib/ziwei/patterns.ts:507  if (getStarSiHua(ming, '巨门') === '禄' || getStarSiHua(ming, '巨门') === '权') bonus.push('巨门化禄/化权');
+lib/ziwei/patterns.ts:509  if (getStarSiHua(ming, '巨门') === '忌') breaking.push('巨门化忌（玉藏深泥）');
+lib/ziwei/patterns.ts:639  if (p.stars.some(s => s.siHua === '禄')) huaLuFound = true;
+lib/ziwei/patterns.ts:663  if (s.siHua === '禄') lu = true;
+lib/ziwei/patterns.ts:664  if (s.siHua === '权') quan = true;
+lib/ziwei/patterns.ts:665  if (s.siHua === '科') ke = true;
+lib/ziwei/patterns.ts:682  const huaLuStar = ming.stars.find(s => s.siHua === '禄' && s.type === 'major');
+lib/ziwei/patterns.ts:702  const jiStar = palace.stars.find(s => s.siHua === '忌' && s.type === 'major');
+lib/ziwei/patterns.ts:722  const jiStar = palace.stars.find(s => s.siHua === '忌');
+lib/ziwei/patterns.ts:892  const luStar = cai.stars.find(s => s.type === 'major' && s.siHua === '禄');
+lib/ziwei/patterns.ts:908  const quanStar = guan.stars.find(s => s.type === 'major' && s.siHua === '权');
+lib/ziwei/patterns.ts:926  const keStar = p.stars.find(s => s.type === 'major' && s.siHua === '科');
+lib/ziwei/patterns.ts:1012  if (s.type === 'major' && s.siHua === '科') hasKe = true;
+lib/ziwei/patterns.ts:1013  if (s.type === 'major' && s.siHua === '权') hasQuan = true;
+lib/ziwei/patterns.ts:1071  export function detectPatterns(chart: ZiweiChart): Pattern[] {
+
+lib/ziwei/school-config.ts
+Handling: Read-only types/reference/config data or comments; no engine edit. school-data variants supply the view table.
+lib/ziwei/school-config.ts:17  export type GengYearSihua =
+lib/ziwei/school-config.ts:60  gengYearSihua: GengYearSihua;
+lib/ziwei/school-config.ts:84  gengYearSihua: 'GYWYT',                // 阳武阴同
+lib/ziwei/school-config.ts:192  if (cfg.gengYearSihua !== 'GYWYT') out.gys = cfg.gengYearSihua;
+lib/ziwei/school-config.ts:208  gengYearSihua: (params.get('gys') as GengYearSihua) || SCHOOL_DEFAULT_CONFIG.gengYearSihua,
+lib/ziwei/school-config.ts:235  gengYearSihua: [
+lib/ziwei/school-config.ts:289  gengYearSihua: '庚年四化',
+
+lib/ziwei/school-data.ts
+Handling: Read-only types/reference/config data or comments; no engine edit. school-data variants supply the view table.
+lib/ziwei/school-data.ts:102  export const SCHOOL_SIHUA_DEFAULT: number[][] = [
+lib/ziwei/school-data.ts:117  export const SCHOOL_SIHUA_GENG_VARIANTS = {
+lib/ziwei/school-data.ts:428  if (SCHOOL_SIHUA_DEFAULT.length !== 11) errors.push(`四化表: 期望 11 行，实际 ${SCHOOL_SIHUA_DEFAULT.length}`);
+
+lib/ziwei/sihua.ts
+Handling: Preserve engine helpers. Four active time layers use returned stemIndex through getViewSiHuaByStem. buildStarSiHuaMap, LiuShi, self/incoming/overlay helpers have no current application callers; leave unchanged.
+lib/ziwei/sihua.ts:12  import type { ZiweiChart, Palace, SiHua } from './types';
+lib/ziwei/sihua.ts:13  import { SI_HUA_TABLE, STEMS } from './constants';
+lib/ziwei/sihua.ts:18  export function getSiHuaByStem(stemIndex: number): Record<SiHua, string> {
+lib/ziwei/sihua.ts:19  const arr = SI_HUA_TABLE[stemIndex];
+lib/ziwei/sihua.ts:25  export function buildStarSiHuaMap(stemIndex: number): Record<string, SiHua> {
+lib/ziwei/sihua.ts:26  const arr = SI_HUA_TABLE[stemIndex];
+lib/ziwei/sihua.ts:49  export function getDaXianSiHua(
+lib/ziwei/sihua.ts:53  ): { stemIndex: number; stemName: string; transforms: Record<SiHua, string> } | null {
+lib/ziwei/sihua.ts:66  transforms: getSiHuaByStem(stemIndex),
+lib/ziwei/sihua.ts:71  export function getLiuNianSiHua(year: number): {
+lib/ziwei/sihua.ts:74  transforms: Record<SiHua, string>;
+lib/ziwei/sihua.ts:80  transforms: getSiHuaByStem(stemIndex),
+lib/ziwei/sihua.ts:103  export interface LiuYueSiHuaOptions {
+lib/ziwei/sihua.ts:111  export function getEffectiveLiuYueMonth(month: number, options: LiuYueSiHuaOptions = {}): number {
+lib/ziwei/sihua.ts:117  export function getLiuYueSiHua(yearStem: number, month: number, options: LiuYueSiHuaOptions = {}): {
+lib/ziwei/sihua.ts:120  transforms: Record<SiHua, string>;
+lib/ziwei/sihua.ts:133  transforms: getSiHuaByStem(stemIndex),
+lib/ziwei/sihua.ts:143  export function getLiuRiSiHua(
+lib/ziwei/sihua.ts:148  ): { stemIndex: number; stemName: string; transforms: Record<SiHua, string> } | null {
+lib/ziwei/sihua.ts:158  transforms: getSiHuaByStem(stemIndex),
+lib/ziwei/sihua.ts:167  export function getLiuShiSiHua(dayStemIndex: number, hourBranch: number): {
+lib/ziwei/sihua.ts:170  transforms: Record<SiHua, string>;
+lib/ziwei/sihua.ts:185  transforms: getSiHuaByStem(stemIndex),
+lib/ziwei/sihua.ts:194  export interface SelfSihua {
+lib/ziwei/sihua.ts:195  siHua: SiHua;        // 禄/权/科/忌
+lib/ziwei/sihua.ts:199  export function detectSelfSihua(palace: Palace): SelfSihua[] {
+lib/ziwei/sihua.ts:200  const transforms = getSiHuaByStem(palace.stem);
+lib/ziwei/sihua.ts:201  const found: SelfSihua[] = [];
+lib/ziwei/sihua.ts:203  (['禄', '权', '科', '忌'] as SiHua[]).forEach(sh => {
+lib/ziwei/sihua.ts:206  found.push({ siHua: sh, starName });
+lib/ziwei/sihua.ts:220  * @param sihua  四化类型（如 "忌"）
+lib/ziwei/sihua.ts:226  sihua: SiHua,
+lib/ziwei/sihua.ts:230  const transforms = getSiHuaByStem(p.stem);
+lib/ziwei/sihua.ts:231  if (transforms[sihua] === starName) {
+lib/ziwei/sihua.ts:241  export function buildAllSelfSihua(chart: ZiweiChart): Record<number, SelfSihua[]> {
+lib/ziwei/sihua.ts:242  const result: Record<number, SelfSihua[]> = {};
+lib/ziwei/sihua.ts:244  const list = detectSelfSihua(p);
+lib/ziwei/sihua.ts:256  export interface SiHuaOverlay {
+lib/ziwei/sihua.ts:257  native?: SiHua;    // 本命（年干）
+lib/ziwei/sihua.ts:258  daXian?: SiHua;    // 大限
+lib/ziwei/sihua.ts:259  liuNian?: SiHua;   // 流年
+lib/ziwei/sihua.ts:260  liuYue?: SiHua;    // 流月
+lib/ziwei/sihua.ts:265  nativeMap: Record<string, SiHua>,
+lib/ziwei/sihua.ts:266  daXianMap?: Record<string, SiHua>,
+lib/ziwei/sihua.ts:267  liuNianMap?: Record<string, SiHua>,
+lib/ziwei/sihua.ts:268  liuYueMap?: Record<string, SiHua>,
+lib/ziwei/sihua.ts:269  ): SiHuaOverlay {
+
+lib/ziwei/types.ts
+Handling: Read-only types/reference/config data or comments; no engine edit. school-data variants supply the view table.
+lib/ziwei/types.ts:44  export type SiHua = '禄' | '权' | '科' | '忌';
+lib/ziwei/types.ts:52  siHua?: SiHua;
+lib/ziwei/types.ts:59  export interface SelfSihuaMark {
+lib/ziwei/types.ts:60  siHua: SiHua;       // 禄/权/科/忌
+lib/ziwei/types.ts:74  selfSihua?: SelfSihuaMark[];
+lib/ziwei/types.ts:87  export interface DaXianSiHua {
+lib/ziwei/types.ts:103  siHua?: DaXianSiHua;   // 该大限四化（基于宫干）
+
+lib/ziwei/yunxian-context.ts
+Handling: Read-only types/reference/config data or comments; no engine edit. school-data variants supply the view table.
+lib/ziwei/yunxian-context.ts:75  * 童限大命所在本命宫（用来取宫干，再走 getSiHuaByStem / 大昌大曲）。
+
+research/nishi-video-reading/scripts/命例反推/solve.ts
+Handling: Offline research consumer; no application import/call path. Preserve engine-based research output.
+research/nishi-video-reading/scripts/命例反推/solve.ts:118  full = c.palaces.map((p: any) => ({ 宫: p.name, 干支: GAN[p.stem] + ZHI[p.branch], 大限: p.daXianAge, 星: p.stars.map((s: any) => s.name + (s.siHua || '')) }));
+
+scripts/regression/chart-entry.test.ts
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/chart-entry.test.ts:58  siHua: chart.palaces
+scripts/regression/chart-entry.test.ts:59  .flatMap((p: any) => p.stars.filter((s: any) => s.siHua).map((s: any) => `${p.name}:${s.name}:${s.siHua}`))
+
+scripts/regression/geng-sihua.test.ts
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/geng-sihua.test.ts:3  import { SCHOOL_DEFAULT_CONFIG, type GengYearSihua } from '../../lib/ziwei/school-config';
+scripts/regression/geng-sihua.test.ts:4  import { generateSettingsChart } from '../../lib/settings/chart';
+scripts/regression/geng-sihua.test.ts:5  import { applyGengYearSihua, getViewSiHuaByStem } from '../../lib/view/sihua';
+scripts/regression/geng-sihua.test.ts:7  import { detectPatterns } from '../../lib/ziwei/patterns';
+scripts/regression/geng-sihua.test.ts:8  import { getLiuRiSiHua } from '../../lib/ziwei/sihua';
+scripts/regression/geng-sihua.test.ts:23  const original = generateChart(generateSettingsChart(birth, config).birthInfo);
+scripts/regression/geng-sihua.test.ts:25  const cases: [GengYearSihua, string, string][] = [
+scripts/regression/geng-sihua.test.ts:34  chart.palaces.flatMap((p) => p.stars.filter((s) => s.siHua).map((s) => [s.siHua, s.name])),
+scripts/regression/geng-sihua.test.ts:36  const nonGeng = generateSettingsChart({ ...birth, year: '1991' }, config);
+scripts/regression/geng-sihua.test.ts:39  const chart = generateSettingsChart(birth, { ...config, gengYearSihua: variant });
+scripts/regression/geng-sihua.test.ts:42  generateSettingsChart({ ...birth, year: '1991' }, { ...config, gengYearSihua: variant }),
+scripts/regression/geng-sihua.test.ts:61  getViewSiHuaByStem(6, variant),
+scripts/regression/geng-sihua.test.ts:66  getViewSiHuaByStem(6, variant),
+scripts/regression/geng-sihua.test.ts:69  (d) => getLiuRiSiHua(2026, 1, d)?.stemIndex === 6,
+scripts/regression/geng-sihua.test.ts:74  getViewSiHuaByStem(6, variant),
+scripts/regression/geng-sihua.test.ts:81  assert.equal(borrowed.siHua, source?.siHua);
+scripts/regression/geng-sihua.test.ts:84  const copy = applyGengYearSihua(original, 'GYWYT');
+scripts/regression/geng-sihua.test.ts:87  assert.deepEqual(generateSettingsChart(birth, config), original);
+scripts/regression/geng-sihua.test.ts:95  assert.ok(detectPatterns(applyGengYearSihua(fixture, 'GYWYT')).some((p) => p.name === '化科入命'));
+scripts/regression/geng-sihua.test.ts:96  assert.ok(!detectPatterns(applyGengYearSihua(fixture, 'GYWFT')).some((p) => p.name === '化科入命'));
+scripts/regression/geng-sihua.test.ts:106  assert.deepEqual(generateSettingsChart(birth, hidden), original);
+scripts/regression/geng-sihua.test.ts:108  'geng-sihua: 5 variants natal/flow, non-Geng invariance, default deep equality, immutable copy, borrowed stars, pattern toggle, 6 hidden fields ignored passed',
+
+scripts/regression/natal-dual-sihua-same-palace.test.ts
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/natal-dual-sihua-same-palace.test.ts:8  import { SCHOOL_SIHUA_DEFAULT, SCHOOL_STAR_ID_TO_NAME } from '../../lib/ziwei/school-data';
+scripts/regression/natal-dual-sihua-same-palace.test.ts:10  // 戊 = index 5 in SCHOOL_SIHUA_DEFAULT rows (row0 pad, 甲..癸 = 1..10)
+scripts/regression/natal-dual-sihua-same-palace.test.ts:11  const wu = SCHOOL_SIHUA_DEFAULT[5];
+scripts/regression/natal-dual-sihua-same-palace.test.ts:21  const hits = p.stars.filter(s => s.siHua).map(s => `${s.name}:${s.siHua}`);
+scripts/regression/natal-dual-sihua-same-palace.test.ts:33  console.log('✓ natal dual-sihua same palace (戊年·默认四化表) is valid, not a display bug');
+
+scripts/regression/palace-minor-stars.test.tsx
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/palace-minor-stars.test.tsx:33  palace: { ...palace, stars: [{ name: '测试杂耀', type: 'minor', brightnessRaw: '庙', siHua: '禄' }] },
+scripts/regression/palace-minor-stars.test.tsx:36  assert.match(html, />禄<\//, 'minor star sihua should be visible when present');
+
+scripts/regression/patterns-dingza.test.ts
+Handling: Verification/tooling only; no engine test edits.
+scripts/regression/patterns-dingza.test.ts:21  DING_ZA_GE, DING_ZA_JUDGEABLE, detectDingZa, getCurrentDingZa,
+scripts/regression/patterns-dingza.test.ts:85  // getCurrentDingZa 与 detectDingZa(chart, {age: currentAge}) 等价
+scripts/regression/patterns-dingza.test.ts:86  const cur = getCurrentDingZa(chart);
+scripts/regression/patterns-dingza.test.ts:88  assert.deepEqual(cur, manual, 'getCurrentDingZa 应等价于 age=currentAge 过滤');
+scripts/regression/patterns-dingza.test.ts:192  console.log(`✓ 黄金正例 9 例全中，age 过滤与 getCurrentDingZa 等价`);
+
+scripts/regression/patterns-sihua-bonus.test.ts
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/patterns-sihua-bonus.test.ts:2  * 格局加分项里的「化禄 / 化权 / 化科」要按星曜的 siHua 字段判，不是按星名。
+scripts/regression/patterns-sihua-bonus.test.ts:4  * 四化挂在 Star.siHua 上（如 { name: '天机', siHua: '科' }），盘上没有叫「化科」的星。
+scripts/regression/patterns-sihua-bonus.test.ts:13  import type { ZiweiChart, SiHua } from '../../lib/ziwei/types';
+scripts/regression/patterns-sihua-bonus.test.ts:35  function sanFangHasSiHua(chart: ZiweiChart, hua: SiHua): boolean {
+scripts/regression/patterns-sihua-bonus.test.ts:38  return chart.palaces.some(p => branches.includes(p.branch) && p.stars.some(s => s.siHua === hua));
+scripts/regression/patterns-sihua-bonus.test.ts:42  const { detectPatterns } = await import('../../lib/ziwei/patterns');
+scripts/regression/patterns-sihua-bonus.test.ts:52  expect: c => c.palaces.some(p => p.branch === c.mingGongBranch && p.stars.some(s => s.name === '禄存' || s.siHua === '禄')),
+scripts/regression/patterns-sihua-bonus.test.ts:54  { pattern: '杀破狼', bonus: '三方有化禄或化权（动得有力）', expect: c => sanFangHasSiHua(c, '禄') || sanFangHasSiHua(c, '权') },
+scripts/regression/patterns-sihua-bonus.test.ts:55  { pattern: '机月同梁', bonus: '再会化科', expect: c => sanFangHasSiHua(c, '科') },
+scripts/regression/patterns-sihua-bonus.test.ts:56  { pattern: '阳梁昌禄', bonus: '再会化科', expect: c => sanFangHasSiHua(c, '科') },
+scripts/regression/patterns-sihua-bonus.test.ts:65  const found = detectPatterns(chart);
+scripts/regression/patterns-sihua-bonus.test.ts:79  console.log(`✓ 格局四化加分项按 siHua 判定（触发盘数：${[...hits].map(([k, v]) => `${k} ${v}`).join('、')}）`);
+
+scripts/regression/settings.test.ts
+Handling: Verification/tooling only; no engine test edits.
+scripts/regression/settings.test.ts:11  import { generateSettingsChart } from '../../lib/settings/chart';
+scripts/regression/settings.test.ts:146  const baseline = generateSettingsChart(birth, config);
+scripts/regression/settings.test.ts:150  const alternate = generateSettingsChart(birth, { ...config, brightnessSchool: 'XD2' });
+scripts/regression/settings.test.ts:162  assert.deepEqual(generateSettingsChart(birth, config), baseline); // No global brightness leak.
+scripts/regression/settings.test.ts:163  const today = generateSettingsChart(birth, { ...config, lateZishi: 'current-day' });
+scripts/regression/settings.test.ts:167  assert.deepEqual(generateSettingsChart(birth, { ...config, lateZishi }), today);
+scripts/regression/settings.test.ts:170  generateSettingsChart(leap, { ...config, leapMonth: 'prev-month' }).palaces,
+scripts/regression/settings.test.ts:171  generateSettingsChart(leap, { ...config, leapMonth: 'next-month' }).palaces,
+scripts/regression/settings.test.ts:174  generateSettingsChart(birth, { ...config, tianmaSchool: 'month-branch' }),
+
+scripts/regression/view-chart.test.ts
+Handling: Verification/tooling only; existing engine tests unchanged. New geng-sihua.test.ts covers the view boundary.
+scripts/regression/view-chart.test.ts:17  getDaXianSiHua,
+scripts/regression/view-chart.test.ts:18  getLiuNianSiHua,
+scripts/regression/view-chart.test.ts:19  getLiuYueSiHua,
+scripts/regression/view-chart.test.ts:20  getLiuRiSiHua,
+scripts/regression/view-chart.test.ts:21  } from '../../lib/ziwei/sihua';
+scripts/regression/view-chart.test.ts:83  { label: '限', transforms: getDaXianSiHua(chart, time.dx, time.year)!.transforms },
+scripts/regression/view-chart.test.ts:84  { label: '年', transforms: getLiuNianSiHua(2026).transforms },
+scripts/regression/view-chart.test.ts:93  getLiuYueSiHua(getLiuNianSiHua(2026).stemIndex, 1).transforms,
+scripts/regression/view-chart.test.ts:95  assert.deepEqual(daily[3].transforms, getLiuRiSiHua(2026, 1, 1)!.transforms);
+

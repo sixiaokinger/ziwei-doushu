@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ChartBoard from '../../components/ChartBoard';
-import PalaceCell from '../../components/PalaceCell';
+import ChartGrid from '../../components/chart/ChartGrid';
+import { initialTime, getTwelveGods } from '../../lib/view/chart';
+import PalaceCard from '../../components/chart/PalaceCard';
 import { generateChart } from '../../lib/ziwei/algorithm';
 import { BRANCHES } from '../../lib/ziwei/constants';
 import {
@@ -61,12 +62,8 @@ const suiNames = new Set<string>();
 const jiangNames = new Set<string>();
 const boshiNames = new Set<string>();
 for (const palace of chart.palaces) {
-  const shierShen = {
-    boshi: boshiShenName(chart.lunarInfo.yearStem, chart.birthInfo.gender, palace.branch),
-    jiangQian: jiangQianShenName(chart.lunarInfo.yearBranch, palace.branch),
-    suiQian: suiQianShenName(chart.lunarInfo.yearBranch, palace.branch),
-  };
-  const html = renderToStaticMarkup(React.createElement(PalaceCell, { palace, shierShen }));
+  const shierShen = getTwelveGods(chart, palace.branch);
+  const html = renderToStaticMarkup(React.createElement(PalaceCard, { palace, shierShen }));
   assert.match(html, new RegExp(
     `data-shier-shen="boshi"[^>]*>${shierShen.boshi}</span>` +
     `<span data-shier-shen="jiangQian">${shierShen.jiangQian}</span>` +
@@ -88,10 +85,10 @@ assert.equal(boshiShenName(chart.lunarInfo.yearStem, 'male', 8), '博士', '庚�
 assert.equal(boshiShenName(chart.lunarInfo.yearStem, 'male', 9), '力士', '庚年阳男顺行，酉宫应为力士');
 assert.equal(boshiShenName(chart.lunarInfo.yearStem, 'male', 6), '伏兵', '庚年阳男午宫应为伏兵');
 
-// ChartBoard 必须在展示层把同一组本命数据传给 PalaceCell，而不是依赖 Palace 新字段。
-const boardHtml = renderToStaticMarkup(React.createElement(ChartBoard, { chart }));
+// ChartGrid 必须在展示层把同一组本命数据传给 PalaceCard，而不是依赖 Palace 新字段。
+const boardHtml = renderToStaticMarkup(React.createElement(ChartGrid, { chart, selected: chart.mingGongBranch, onSelect: () => {}, time: initialTime(chart) }));
 assert.match(boardHtml, /data-shier-shen="boshi"[^>]*>伏兵<\/span><span data-shier-shen="jiangQian">将星<\/span><span data-shier-shen="suiQian">岁建<\/span>/,
-  'ChartBoard 应在午宫依次渲染伏兵、将星、岁建');
+  'ChartGrid 应在午宫依次渲染伏兵、将星、岁建');
 
 // 阴女顺行：1991-05-15 午时女，辛未年（年干辛=7，年支未=7），禄存在酉。
 const chartF = generateChart({ year: 1991, month: 5, day: 15, hour: 6, gender: 'female', longitude: 120 });
@@ -105,7 +102,7 @@ const shierShenF = {
 assert.equal(shierShenF.boshi, '博士', '辛年禄存在酉，阴女酉宫应为博士');
 assert.equal(boshiShenName(chartF.lunarInfo.yearStem, 'female', 10), '力士', '辛年阴女顺行，戌宫应为力士');
 assert.equal(suiQianShenName(chartF.lunarInfo.yearBranch, 7), '岁建', '未年未宫应为岁建');
-const htmlF = renderToStaticMarkup(React.createElement(PalaceCell, { palace: palaceF, shierShen: shierShenF }));
+const htmlF = renderToStaticMarkup(React.createElement(PalaceCard, { palace: palaceF, shierShen: shierShenF }));
 assert.match(htmlF, /data-shier-shen="boshi"[^>]*>博士<\/span>/, '阴女命盘酉宫应渲染博士');
 
 console.log('✓ 岁前/将前/博士十二神公式单元 + 展示层渲染回归通过');

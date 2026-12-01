@@ -1,5 +1,7 @@
 node_modules/
 .next/
+out/
+src-tauri/target/
 .vercel/
 .env*
 !.env.example
