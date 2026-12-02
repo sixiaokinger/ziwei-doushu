@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/settings/useSettings';
 import { calculateTrueSolarTime } from '@/lib/ziwei/true-solar-time';
 import type { ZiweiChart } from '@/lib/ziwei/types';
 import { BRANCHES } from '@/lib/ziwei/constants';
+import { ChevronDown, Sparkles } from 'lucide-react';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [saved, setSaved] = useState<BirthFormState>();
@@ -120,6 +121,9 @@ export default function ChartPage() {
   if (!chart)
     return (
       <main className="chart-entry">
+        <span className="entry-symbol">
+          <Sparkles size={30} aria-hidden="true" />
+        </span>
         <h1>紫微斗数排盘</h1>
         {(error || archive.error) && <p role="alert">{error || archive.error}</p>}
         <p className="mb-5">
@@ -151,11 +155,13 @@ export default function ChartPage() {
     <main className="chart-page">
       <header className="chart-heading">
         <div>
+          <span className="page-eyebrow">命盘总览</span>
           <h1>
-            {saved?.name.trim() || '未命名'} · {chart.birthInfo.gender === 'male' ? '男' : '女'}
+            {saved?.name.trim() || '未命名'}{' '}
+            <span className="chart-gender">{chart.birthInfo.gender === 'male' ? '男' : '女'}</span>
           </h1>
           <button type="button" onClick={() => setEditing(true)}>
-            切换命盘 ▾
+            切换命盘 <ChevronDown size={16} aria-hidden="true" />
           </button>
         </div>
         <p>
@@ -165,14 +171,19 @@ export default function ChartPage() {
               ? '时辰不详'
               : `${saved?.clockHour.padStart(2, '0')}:${saved?.clockMinute.padStart(2, '0')}`}
           </span>
-          <span>农历 {formatLunarDate(lunar)}</span>
           <span>{chart.birthInfo.city || chart.birthInfo.province || '出生地未填写'}</span>
-          <span>真太阳时 {solarText}</span>
-          <span>{chart.wuxingJuName}</span>
-          <span>
-            命主 {chart.mingZhu} / 身主 {chart.shenZhu}
-          </span>
         </p>
+        <details className="chart-birth-details">
+          <summary>出生信息与命盘摘要</summary>
+          <p>
+            <span>农历 {formatLunarDate(lunar)}</span>
+            <span>真太阳时 {solarText}</span>
+            <span>{chart.wuxingJuName}</span>
+            <span>
+              命主 {chart.mingZhu} / 身主 {chart.shenZhu}
+            </span>
+          </p>
+        </details>
       </header>
       {(error || archive.error) && <p role="alert">{error || archive.error}</p>}
       <ChartWorkspace key={revision} {...workspaceProps} />

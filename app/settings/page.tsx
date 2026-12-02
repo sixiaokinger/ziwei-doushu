@@ -10,6 +10,7 @@ import {
   Download,
   Upload,
   Check,
+  Save,
 } from 'lucide-react';
 import { useSettings } from '@/lib/settings/useSettings';
 import { DEFAULT_SETTINGS, saveSettings, type AppSettings } from '@/lib/settings/store';
@@ -26,6 +27,7 @@ import { list, importPersons } from '@/lib/archive/db';
 import { exportArchive, previewImport } from '@/lib/settings/transfer';
 import { openArchiveFile, saveArchiveFile } from '@/lib/settings/files';
 import { apiUrl, testConnection } from '@/lib/ai/test-connection';
+import { DEEPSEEK_MODELS } from '@/lib/ai/models';
 import './settings.css';
 const GENG_OPTIONS = [
   { value: 'GYWYT', label: '阳武阴同 · 通行/据称《全集》、明万历《捷览》' },
@@ -46,9 +48,19 @@ const descriptions: Record<keyof SchoolConfig, string> = {
   tianshiTianshang: '选择天使、天伤的位置规则。',
   changshengSchool: '选择长生十二神的起点与顺逆规则。',
 };
-function Card({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+function Card({
+  title,
+  icon,
+  children,
+  id,
+}: {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+  id: string;
+}) {
   return (
-    <section className="settings-card">
+    <section className="settings-card" id={id}>
       <h2>
         {icon}
         {title}
@@ -78,13 +90,13 @@ export default function SettingsPage() {
     if (!initialized.current || !dirtyRef.current) {
       setDraft(settings);
       setBaseline(JSON.stringify(settings));
-      setCustom(!['deepseek-chat', 'deepseek-reasoner'].includes(settings.ai.model));
+      setCustom(!DEEPSEEK_MODELS.includes(settings.ai.model));
       initialized.current = true;
     } else setMessage('其他页面更新了设置；当前草稿已保留，保存会覆盖设置。');
   }, [ready, settings]);
   useEffect(() => {
-    if (ready) preview(draft.appearance.theme);
-  }, [ready, draft.appearance.theme, preview]);
+    if (ready) preview(dirty ? draft.appearance.theme : settings.appearance.theme);
+  }, [ready, dirty, draft.appearance.theme, settings.appearance.theme, preview]);
   useEffect(() => () => preview(null), [preview]);
   useEffect(() => {
     if (!dirty) return;
@@ -189,20 +201,42 @@ export default function SettingsPage() {
     <main className="settings-page">
       <header className="settings-heading">
         <div>
+          <span className="page-eyebrow">偏好与管理</span>
           <h1>设置</h1>
-          <span className="settings-help">{dirty ? '有未保存的改动' : '设置已同步'}</span>
+          <span className="settings-help">
+            {dirty ? '有未保存的改动' : '按你的习惯，调整每一处细节。'}
+          </span>
         </div>
         <button className="archive-primary" onClick={save}>
+          <Save size={17} aria-hidden="true" />
           保存设置
         </button>
       </header>
+      <nav className="settings-sections" aria-label="设置分类">
+        <a href="#settings-ai">
+          <Sparkles size={17} />
+          AI 连接
+        </a>
+        <a href="#settings-chart">
+          <SlidersHorizontal size={17} />
+          排盘口径
+        </a>
+        <a href="#settings-appearance">
+          <Monitor size={17} />
+          外观
+        </a>
+        <a href="#settings-data">
+          <Database size={17} />
+          数据
+        </a>
+      </nav>
       <p role="status" className="settings-status">
         {message}
       </p>
       <div className="settings-grid">
-        <Card title="AI" icon={<Sparkles />}>
+        <Card id="settings-ai" title="AI 连接" icon={<Sparkles />}>
           <p className="settings-help mb-5">
-            使用自己的 DeepSeek Key。Key 仅保存在本机；只有点击测试连接才会发送到下方地址。
+            填写你的 DeepSeek Key。Key 保存在本机，用于测试连接和发起 AI 对话。
           </p>
           <div className="settings-field">
             <label htmlFor="api-key">API Key</label>
@@ -244,8 +278,11 @@ export default function SettingsPage() {
                   ai('model', e.target.value === 'custom' ? '' : e.target.value);
                 }}
               >
-                <option>deepseek-chat</option>
-                <option>deepseek-reasoner</option>
+                {DEEPSEEK_MODELS.map((model) => (
+                  <option key={model} value={model}>
+                    {model}
+                  </option>
+                ))}
                 <option value="custom">自定义模型</option>
               </select>
               {custom && (
@@ -294,7 +331,7 @@ export default function SettingsPage() {
             <span role="status">{connection}</span>
           </div>
         </Card>
-        <Card title="排盘口径" icon={<SlidersHorizontal />}>
+        <Card id="settings-chart" title="排盘口径" icon={<SlidersHorizontal />}>
           {ACTIVE_SCHOOL_KEYS.map(school)}
 
           <button
@@ -304,16 +341,13 @@ export default function SettingsPage() {
             恢复默认口径
           </button>
         </Card>
-        <Card title="外观" icon={<Monitor />}>
+        <Card id="settings-appearance" title="外观" icon={<Monitor />}>
           <fieldset>
             <legend className="sr-only">主题</legend>
             <div className="settings-themes">
               {(['light', 'dark', 'system'] as const).map((t, i) => (
                 <label key={t} className={draft.appearance.theme === t ? 'selected' : ''}>
-                  <div
-                    className={'settings-mini ' + (t === 'dark' ? 'settings-mini-dark' : '')}
-                    aria-hidden="true"
-                  >
+                  <div className={`settings-mini settings-mini-${t}`} aria-hidden="true">
                     <div />
                     <section>
                       {[0, 1, 2, 3].map((n) => (
@@ -336,7 +370,7 @@ export default function SettingsPage() {
             </div>
           </fieldset>
         </Card>
-        <Card title="数据" icon={<Database />}>
+        <Card id="settings-data" title="数据" icon={<Database />}>
           <h3 className="text-lg font-bold mb-2">命盘档案</h3>
           <p className="text-ink-2 mb-6">
             本地保存的出生信息、备注、标签与事件记录。导出不包含 API Key 和设置。

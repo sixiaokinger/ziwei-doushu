@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './interface.css';
 import AppShell from '@/components/shell/AppShell';
 import { ThemeProvider } from '@/components/ThemeProvider';
 

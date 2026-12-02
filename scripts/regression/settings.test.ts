@@ -43,6 +43,37 @@ async function main() {
     },
   };
   assert.deepEqual(loadSettings(storage), DEFAULT_SETTINGS);
+  assert.equal(loadSettings(storage).ai.model, 'deepseek-flash');
+  for (const model of [
+    'deepseek-chat',
+    'deepseek-reasoner',
+    'deepseek-v4-flash',
+    'deepseek-v4-flash-vision-exp',
+  ]) {
+    for (const baseUrl of ['https://api.deepseek.com', 'https://api.deepseek.com/v1/']) {
+      raw = JSON.stringify({
+        schemaVersion: 1,
+        ai: { apiKey: 'secret', baseUrl, model, historyLimit: 8 },
+      });
+      const migrated = loadSettings(storage);
+      assert.deepEqual(migrated.ai, {
+        apiKey: 'secret',
+        baseUrl,
+        model: 'deepseek-flash',
+        historyLimit: 8,
+      });
+      assert.equal(saveSettings(migrated, storage).ai.model, 'deepseek-flash');
+      assert.equal(JSON.parse(raw!).ai.model, 'deepseek-flash');
+    }
+    for (const baseUrl of [
+      'https://proxy.example/v1',
+      'https://api.deepseek.com.example/v1',
+      'invalid-url',
+    ])
+      assert.equal(normalizeSettings({ ai: { baseUrl, model } }).ai.model, model);
+  }
+  for (const model of ['deepseek-flash', 'deepseek-v4-pro', 'custom-model'])
+    assert.equal(normalizeSettings({ ai: { model } }).ai.model, model);
   raw = JSON.stringify({
     schemaVersion: 1,
     ai: { apiKey: 'secret' },

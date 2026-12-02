@@ -56,28 +56,11 @@ export default function PersonEditor({
         if (!busy) onClose();
       }}
     >
-      <div className="archive-fields">
-        <label>
-          时间来源
-          <select
-            value={source}
-            onChange={(e) => setSource(e.target.value as Person['timeSource'])}
-          >
-            {TIME_SOURCES.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          标签（逗号分隔，可新增）
-          <input value={tags} onChange={(e) => setTags(e.target.value)} />
-        </label>
-        <label>
-          备注
-          <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-        </label>
-      </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="ui-error">
+          {error}
+        </p>
+      )}
       <BirthForm
         initialData={person?.birth}
         onFormSave={(form) => {
@@ -89,14 +72,40 @@ export default function PersonEditor({
         hideSubmit
         loading={busy}
       />
-      <button
-        className="archive-primary mt-4 w-full"
-        disabled={busy}
-        type="button"
-        onClick={(e) => e.currentTarget.parentElement?.querySelector('form')?.requestSubmit()}
-      >
-        {busy ? '保存中…' : '保存档案'}
-      </button>
+      <details className="archive-extra" open={person ? true : undefined}>
+        <summary>补充资料 · 时间来源、标签与备注</summary>
+        <div className="archive-fields">
+          <label>
+            时间来源
+            <select
+              value={source}
+              onChange={(e) => setSource(e.target.value as Person['timeSource'])}
+            >
+              {TIME_SOURCES.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            标签（逗号分隔，可新增）
+            <input value={tags} onChange={(e) => setTags(e.target.value)} />
+          </label>
+          <label>
+            备注
+            <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+        </div>
+      </details>
+      <div className="archive-save">
+        <button
+          className="archive-primary"
+          disabled={busy}
+          type="button"
+          onClick={(e) => e.currentTarget.closest('dialog')?.querySelector('form')?.requestSubmit()}
+        >
+          {busy ? '保存中…' : '保存档案'}
+        </button>
+      </div>
     </ArchiveDialog>
   );
 }

@@ -1,10 +1,12 @@
 import { apiUrl } from './test-connection';
+import { DEEPSEEK_MODELS } from './models';
 import type { Message } from './types';
 export async function streamChat(
   o: {
     baseUrl: string;
     apiKey: string;
     model: string;
+    thinking?: boolean;
     messages: Message[];
     signal: AbortSignal;
     onDelta: (text: string, reasoning: boolean) => void;
@@ -17,7 +19,14 @@ export async function streamChat(
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${o.apiKey.trim()}` },
-      body: JSON.stringify({ model: o.model, messages: o.messages, stream: true }),
+      body: JSON.stringify({
+        model: o.model,
+        messages: o.messages,
+        stream: true,
+        ...(DEEPSEEK_MODELS.includes(o.model) && o.thinking !== undefined
+          ? { thinking: { type: o.thinking ? 'enabled' : 'disabled' } }
+          : {}),
+      }),
       signal: o.signal,
     });
     if (response.status === 401) throw new Error('401：API Key 无效或已过期，请检查设置。');

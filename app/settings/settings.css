@@ -1,9 +1,15 @@
 .settings-page {
-  padding: 24px 28px;
-  max-width: 1600px;
+  padding: 32px;
+  max-width: 1360px;
   margin: auto;
 }
 .settings-heading {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  padding-top: 16px;
+  margin-top: -16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -12,7 +18,7 @@
   padding-bottom: 18px;
 }
 .settings-heading h1 {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
 }
 .settings-status {
@@ -36,39 +42,40 @@
 .settings-card h2 {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 26px;
+  gap: 12px;
+  font-size: 18px;
   font-weight: 700;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
-  margin-bottom: 24px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
 }
 .settings-card h2 svg {
   color: var(--accent);
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
 }
 .settings-field {
   display: grid;
-  grid-template-columns: minmax(100px, 0.65fr) minmax(0, 1.4fr);
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   align-items: start;
   margin: 20px 0;
 }
 .settings-field label {
-  padding-top: 8px;
+  font-size: 14px;
   font-weight: 500;
 }
 .settings-page input:not([type='radio']),
 .settings-page select {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--ink);
   padding: 9px 12px;
-  font-size: 15px;
+  font-size: 16px;
+  min-height: 46px;
 }
 .settings-page :focus-visible {
   outline: 2px solid var(--accent);
@@ -95,9 +102,12 @@
 }
 .settings-secret button {
   position: absolute;
-  right: 6px;
-  top: 4px;
-  padding: 8px;
+  right: 2px;
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
 }
 .settings-test {
   display: flex;
@@ -138,18 +148,21 @@
   accent-color: var(--accent);
 }
 .settings-mini {
+  --preview-bg: #f6f5f9;
+  --preview-panel: #d9d3e6;
+  --preview-card: #ffffff;
   position: relative;
   display: flex;
   gap: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--preview-bg);
   padding: 16px 10px;
   height: 120px;
 }
 .settings-mini > div {
   width: 16%;
-  background: var(--line);
+  background: var(--preview-panel);
   border-radius: var(--radius-xs);
 }
 .settings-mini section {
@@ -159,14 +172,20 @@
   grid-template-columns: 1fr 1fr;
 }
 .settings-mini i {
-  background: var(--surface-2);
+  background: var(--preview-card);
   border-radius: var(--radius-xs);
 }
 .settings-mini-dark {
-  background: var(--inverse);
+  --preview-bg: #18171e;
+  --preview-panel: #4b435f;
+  --preview-card: #302b3d;
 }
-.settings-mini-dark i {
-  background: var(--ink-3);
+@media (prefers-color-scheme: dark) {
+  .settings-mini-system {
+    --preview-bg: #18171e;
+    --preview-panel: #4b435f;
+    --preview-card: #302b3d;
+  }
 }
 .settings-mini svg {
   position: absolute;
@@ -174,7 +193,7 @@
   top: 4px;
   border-radius: var(--radius-pill);
   background: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
   padding: 3px;
 }
 .selected .settings-mini {
@@ -193,7 +212,7 @@
     padding: 20px;
   }
   .settings-card h2 {
-    font-size: 22px;
+    font-size: 18px;
   }
   .settings-heading h1 {
     font-size: 24px;
@@ -216,5 +235,76 @@
   }
   .settings-themes label > span {
     font-size: 12px;
+  }
+}
+
+.settings-card {
+  scroll-margin-top: 150px;
+}
+.settings-sections {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 0;
+  flex-wrap: wrap;
+}
+.settings-sections a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  background: var(--surface);
+}
+.settings-sections a:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.settings-status:empty {
+  min-height: 0;
+  margin: 0 0 24px;
+}
+.settings-status:not(:empty) {
+  margin: 16px 0;
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.settings-heading .page-eyebrow {
+  margin-bottom: 2px;
+}
+.settings-heading .archive-primary {
+  flex-shrink: 0;
+}
+.settings-themes label > span {
+  min-height: 44px;
+}
+@media (max-width: 680px) {
+  .settings-page {
+    padding: 24px 16px;
+  }
+  .settings-heading {
+    gap: 12px;
+  }
+  .settings-heading .settings-help {
+    display: block;
+    max-width: 180px;
+    font-size: 12px;
+  }
+  .settings-sections {
+    gap: 8px;
+  }
+  .settings-sections a {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    padding: 8px;
+  }
+  .settings-mini {
+    height: 90px;
   }
 }

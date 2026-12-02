@@ -1,4 +1,5 @@
 import { SCHOOL_DEFAULT_CONFIG, SCHOOL_OPTIONS, type SchoolConfig } from '../ziwei/school-config';
+import { DEFAULT_DEEPSEEK_MODEL, migrateDeepSeekModel } from '../ai/models';
 export interface AppSettings {
   schemaVersion: 1;
   ai: { apiKey: string; baseUrl: string; model: string; historyLimit: number };
@@ -9,7 +10,12 @@ export const SETTINGS_KEY = 'ziwei-settings';
 export const SETTINGS_EVENT = 'ziwei-settings-changed';
 export const DEFAULT_SETTINGS: AppSettings = {
   schemaVersion: 1,
-  ai: { apiKey: '', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', historyLimit: 20 },
+  ai: {
+    apiKey: '',
+    baseUrl: 'https://api.deepseek.com',
+    model: DEFAULT_DEEPSEEK_MODEL,
+    historyLimit: 20,
+  },
   chart: { ...SCHOOL_DEFAULT_CONFIG },
   appearance: { theme: 'light' },
 };
@@ -21,6 +27,7 @@ export function normalizeSettings(value: unknown): AppSettings {
   for (const key of ['apiKey', 'baseUrl', 'model'] as const) {
     if (typeof v.ai?.[key] === 'string') result.ai[key] = v.ai[key];
   }
+  result.ai.model = migrateDeepSeekModel(result.ai.baseUrl, result.ai.model);
   if (Number.isInteger(v.ai?.historyLimit) && v.ai!.historyLimit >= 0 && v.ai!.historyLimit <= 1000)
     result.ai.historyLimit = v.ai!.historyLimit;
   for (const key of Object.keys(SCHOOL_OPTIONS) as (keyof SchoolConfig)[]) {

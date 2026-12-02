@@ -1,7 +1,17 @@
 ﻿'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, ChevronRight, Pencil, LayoutGrid, Users } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  ChevronRight,
+  Pencil,
+  LayoutGrid,
+  Users,
+  ArrowLeft,
+  FolderOpen,
+} from 'lucide-react';
+import PageHeading from '@/components/shell/PageHeading';
 import { useArchive } from '@/lib/archive/useArchive';
 import { sortEvents, type Person, type LifeEvent } from '@/lib/archive/types';
 import PersonEditor from '@/components/archive/PersonEditor';
@@ -39,14 +49,16 @@ export default function ArchivePage() {
   }
   return (
     <main className="archive-page">
-      <header className="archive-heading">
-        <h1>
-          命盘档案 <span>{archive.persons.length} 位人物</span>
-        </h1>
-        <button className="archive-primary" onClick={() => setEditor('new')}>
-          <Plus size={20} /> 新建档案
-        </button>
-      </header>
+      <PageHeading
+        title="命盘档案"
+        eyebrow="我的档案"
+        description={`已保存 ${archive.persons.length} 位人物，出生信息与人生记录随时查阅。`}
+        action={
+          <button className="archive-primary" onClick={() => setEditor('new')}>
+            <Plus size={20} /> 新建档案
+          </button>
+        }
+      />
       {(archive.error || error) && (
         <p role="alert" className="mb-4 text-hua-ji">
           {error || archive.error}
@@ -92,14 +104,28 @@ export default function ArchivePage() {
               </button>
             ))}
             {!rows.length && (
-              <p className="p-4 text-ink-2">
-                {archive.persons.length ? '没有匹配的档案。' : '暂无档案，点击「新建档案」开始。'}
-              </p>
+              <div className="ui-empty">
+                <FolderOpen size={32} aria-hidden="true" />
+                <p>
+                  {archive.persons.length ? '没有匹配的档案。' : '暂无档案，点击「新建档案」开始。'}
+                </p>
+                {archive.persons.length > 0 && (
+                  <button
+                    className="archive-button"
+                    onClick={() => {
+                      setSearch('');
+                      setTag('');
+                    }}
+                  >
+                    清除筛选
+                  </button>
+                )}
+              </div>
             )}
           </aside>
           <section className="archive-detail archive-card">
-            <button className="mb-4 lg:hidden" onClick={() => select(null)}>
-              ← 返回档案列表
+            <button className="archive-back mb-4 lg:hidden" onClick={() => select(null)}>
+              <ArrowLeft size={18} aria-hidden="true" /> 返回档案列表
             </button>
             {!person ? (
               <p>{id ? '该档案不存在或已删除。' : '选择一位人物查看详情。'}</p>
@@ -116,11 +142,12 @@ export default function ArchivePage() {
                     >
                       <LayoutGrid size={19} /> 排盘
                     </Link>
-                    <span title="合盘在后续阶段接入">
-                      <button className="archive-button" disabled aria-describedby="heming-hint">
-                        <Users size={19} /> 与…合盘
-                      </button>
-                    </span>
+                    <Link
+                      className="archive-button"
+                      href={`/heming?a=${encodeURIComponent(person.id)}`}
+                    >
+                      <Users size={19} /> 与…合盘
+                    </Link>
                     <button className="archive-button" onClick={() => setEditor(person)}>
                       <Pencil size={18} /> 编辑
                     </button>
@@ -132,9 +159,6 @@ export default function ArchivePage() {
                     </button>
                   </div>
                 </header>
-                <p id="heming-hint" className="mb-4 text-sm text-ink-3">
-                  合盘在后续阶段接入
-                </p>
                 <div className="archive-info">
                   <section className="archive-card">
                     <h3>出生信息</h3>

@@ -1,70 +1,38 @@
 'use client';
-
-/**
- * 古籍库搜索框 — client component
- *
- * 输入 → 实时搜索 → 跳转 /library/search?q=xxx
- */
-
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
 
-export default function LibrarySearch() {
-  const [q, setQ] = useState('');
+export default function LibrarySearch({ initialQuery = '' }: { initialQuery?: string }) {
+  const [q, setQ] = useState(initialQuery);
   const [isPending, startTransition] = useTransition();
+  const id = useId();
   const router = useRouter();
-
-  const submit = () => {
-    const query = q.trim();
-    if (!query) return;
-    startTransition(() => {
-      router.push(`/library/search?q=${encodeURIComponent(query)}`);
-    });
-  };
-
+  useEffect(() => setQ(initialQuery), [initialQuery]);
   return (
-    <div style={{
-      display: 'flex',
-      gap: '8px',
-      padding: '6px',
-      background: 'var(--bg-card)',
-      border: '1px solid rgba(184,146,42,0.3)',
-      borderRadius: '12px',
-      boxShadow: '0 4px 16px rgba(184,146,42,0.08)',
-    }}>
+    <form
+      className="library-search"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim())
+          startTransition(() => router.push(`/library/search?q=${encodeURIComponent(q.trim())}`));
+      }}
+    >
+      <Search size={20} aria-hidden="true" />
+      <label className="sr-only" htmlFor={id}>
+        搜索古籍原文
+      </label>
       <input
+        id={id}
         value={q}
-        onChange={e => setQ(e.target.value)}
-        onKeyDown={e => e.key === 'Enter' && submit()}
-        placeholder="搜索古籍原文，如：七杀朝斗 / 双禄朝垣 / 化忌"
-        style={{
-          flex: 1,
-          padding: '10px 14px',
-          border: 'none',
-          outline: 'none',
-          fontSize: '14px',
-          color: 'var(--tx-0)',
-          background: 'transparent',
-        }}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="搜索星曜、格局或原文"
+        type="search"
       />
-      <button
-        onClick={submit}
-        disabled={isPending || !q.trim()}
-        style={{
-          padding: '10px 22px',
-          borderRadius: '8px',
-          border: 'none',
-          background: 'linear-gradient(135deg, #d4a948 0%, #b8922a 100%)',
-          color: 'white',
-          fontSize: '13px',
-          fontWeight: 600,
-          letterSpacing: '0.15em',
-          cursor: q.trim() ? 'pointer' : 'not-allowed',
-          opacity: q.trim() ? 1 : 0.5,
-        }}
-      >
-        {isPending ? '…' : '搜索'}
+      <button className="archive-primary" disabled={isPending || !q.trim()}>
+        {isPending ? '搜索中' : '搜索'}
       </button>
-    </div>
+    </form>
   );
 }

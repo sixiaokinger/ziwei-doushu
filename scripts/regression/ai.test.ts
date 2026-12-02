@@ -98,7 +98,7 @@ async function main() {
   const options = {
     baseUrl: 'https://mock.invalid/v1/',
     apiKey: 'mock-key',
-    model: 'deepseek-reasoner',
+    model: 'deepseek-flash',
     messages,
     signal: controller.signal,
     onDelta: (t: string, r: boolean) => {
@@ -110,6 +110,7 @@ async function main() {
     calls++;
     assert.equal(url, 'https://mock.invalid/v1/chat/completions');
     assert.equal(init?.redirect, 'error');
+    assert.equal(JSON.parse(init!.body as string).model, 'deepseek-flash');
     assert.deepEqual(JSON.parse(init!.body as string).messages, messages);
     assert.ok(!JSON.stringify(messages).includes('mock-key'));
     const bytes = new TextEncoder().encode(
@@ -130,6 +131,20 @@ async function main() {
   assert.equal(calls, 1);
   await assert.rejects(streamChat({ ...options, apiKey: '' }, mock), /设置/);
   assert.equal(calls, 1);
+  for (const model of ['deepseek-flash', 'deepseek-v4-pro', 'custom-model']) {
+    for (const thinking of [false, true]) {
+      await streamChat({ ...options, model, thinking }, async (_url, init) => {
+        const body = JSON.parse(init!.body as string);
+        assert.equal(body.model, model);
+        assert.deepEqual(
+          body.thinking,
+          model === 'custom-model' ? undefined : { type: thinking ? 'enabled' : 'disabled' },
+        );
+        assert.deepEqual(body.messages, messages);
+        return new Response('data: [DONE]\n\n');
+      });
+    }
+  }
   for (const [status, pattern] of [
     [401, /401/],
     [429, /429/],

@@ -12,7 +12,8 @@
     "format": "prettier --write \"lib/view/**\" \"components/chart/**\" \"components/shell/**\" app/chart/page.tsx app/archive/page.tsx app/settings/page.tsx scripts/regression/view-chart.test.ts \"lib/archive/**\" \"components/archive/**\" scripts/regression/archive.test.ts \"lib/settings/**\" \"lib/ai/**\" app/settings/settings.css components/ThemeProvider.tsx app/layout.tsx scripts/regression/settings.test.ts scripts/regression/geng-sihua.test.ts src-tauri/capabilities/default.json \"components/ai/**\" app/ai/page.tsx scripts/build-ai-index.ts scripts/regression/ai.test.ts scripts/regression/ai-ui.mjs docs/ai-stage-e.md",
     "build:ai-index": "tsx scripts/build-ai-index.ts",
     "prebuild": "npm run build:ai-index",
-    "test:ai-ui": "node scripts/regression/ai-ui.mjs"
+    "test:ai-ui": "node scripts/regression/ai-ui.mjs",
+    "test:app-ui": "node scripts/regression/app-ui.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

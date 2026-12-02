@@ -7,6 +7,7 @@ import { initialTime, getTimeLayers } from '../../lib/view/chart';
 import ChartGrid from './ChartGrid';
 import TimeAxis from './TimeAxis';
 import ChartPanel, { type PanelTab } from './ChartPanel';
+import { Sparkles } from 'lucide-react';
 export default function ChartWorkspace({
   chart,
   gengYearSihua,
@@ -67,7 +68,8 @@ export default function ChartWorkspace({
             ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }}
       >
-        AI
+        <Sparkles size={20} aria-hidden="true" />
+        <span>问命盘</span>
       </button>
     </div>
   );

@@ -15,6 +15,26 @@ export default function AiPage() {
   const [focus, setFocus] = useState('');
   const [selected, setSelected] = useState<number>();
   useEffect(() => {
+    const viewport = window.visualViewport;
+    const root = document.documentElement;
+    const resize = () => {
+      if (viewport && viewport.scale !== 1) return;
+      root.style.setProperty('--ai-viewport-height', `${viewport?.height ?? window.innerHeight}px`);
+      root.style.setProperty('--ai-viewport-top', `${viewport?.offsetTop ?? 0}px`);
+    };
+    resize();
+    viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
+    window.addEventListener('resize', resize);
+    return () => {
+      viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
+      window.removeEventListener('resize', resize);
+      root.style.removeProperty('--ai-viewport-height');
+      root.style.removeProperty('--ai-viewport-top');
+    };
+  }, []);
+  useEffect(() => {
     try {
       const params = new URLSearchParams(location.search);
       setFocus(params.get('focus') ?? '');
@@ -55,18 +75,8 @@ export default function AiPage() {
       : '时辰不详';
     return (
       <main className="ai-page">
-        <header>
-          <Link href={`/chart?id=${encodeURIComponent(person.id)}`} aria-label="返回命盘">
-            ←
-          </Link>
-          <h1>AI 对话</h1>
-        </header>
-        <p className="ai-person">
-          {person.name} · {person.gender === 'male' ? '男' : '女'} · {b.year}-{b.month}-{b.day} ·{' '}
-          {solar ? BRANCHES[solar.branch] + '时' : '时辰不详'}
-          <span>命盘已固定</span>
-        </p>
         <Chat
+          standalone
           key={person.id + JSON.stringify(settings.chart)}
           chart={chart}
           person={person}
