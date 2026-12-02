@@ -1,0 +1,7 @@
+{
+  "default": "desktop-source.png",
+  "bg_color": "#321080",
+  "android_bg": "adaptive-background.png",
+  "android_fg": "app-icon.png",
+  "android_fg_scale": 85
+}
