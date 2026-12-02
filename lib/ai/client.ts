@@ -1,6 +1,27 @@
 import { apiUrl } from './test-connection';
 import { DEEPSEEK_MODELS } from './models';
 import type { Message } from './types';
+
+/** Non-streaming structured output; independent of the chat streaming path. */
+export async function requestJSON(o: {
+  baseUrl: string; apiKey: string; model: string; messages: Message[]; signal?: AbortSignal;
+}, request: typeof fetch = fetch): Promise<unknown> {
+  if (!o.apiKey.trim()) throw new Error('请先到设置填写 API Key。');
+  const deepseek = DEEPSEEK_MODELS.includes(o.model) || o.model.startsWith('deepseek-');
+  const response = await request(apiUrl(o.baseUrl, 'chat/completions'), {
+    method: 'POST', redirect: 'error', signal: o.signal,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${o.apiKey.trim()}` },
+    body: JSON.stringify({ model: o.model, messages: o.messages, stream: false,
+      ...(deepseek ? { response_format: { type: 'json_object' }, thinking: { type: 'disabled' } } : {}),
+    }),
+  });
+  if (!response.ok) throw new Error(`生成失败：HTTP ${response.status}，请检查 AI 设置或稍后重试。`);
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content;
+  if (typeof content !== 'string') throw new Error('AI 未返回有效内容。');
+  return JSON.parse(content);
+}
+
 export async function streamChat(
   o: {
     baseUrl: string;

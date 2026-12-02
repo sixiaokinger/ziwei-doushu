@@ -13,7 +13,8 @@ import {
   type TimeSelection,
 } from '../../lib/view/chart';
 import { StarGroups } from './PalaceCard';
-export const PANEL_TABS = ['宫位详情', '格局', '运限', 'AI'] as const;
+import InterpPanel from './InterpPanel';
+export const PANEL_TABS = ['命盘分析', '宫位详情', '格局', '运限', 'AI'] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 export default function ChartPanel({
   chart,
@@ -63,6 +64,7 @@ export default function ChartPanel({
         ))}
       </div>
       <div className="chart-panel-body" id="chart-panel-body" role="tabpanel" aria-label={tab}>
+        {tab === '命盘分析' && <InterpPanel chart={chart} patternCount={patterns.length} onPatterns={() => onTab('格局')} onAI={() => onTab('AI')} />}
         {tab === '宫位详情' && (
           <>
             <h2>

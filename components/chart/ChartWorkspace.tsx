@@ -25,7 +25,7 @@ export default function ChartWorkspace({
     const p = new URLSearchParams(location.search).get('palace');
     if (p !== null && /^([0-9]|1[01])$/.test(p)) setSelected(Number(p));
   }, []);
-  const [tab, setTab] = useState<PanelTab>('宫位详情');
+  const [tab, setTab] = useState<PanelTab>('命盘分析');
   return (
     <div className="chart-layout">
       <div className="chart-main">

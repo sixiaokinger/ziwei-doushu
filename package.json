@@ -8,12 +8,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx scripts/regression/pan-integrity.test.ts && tsx scripts/regression/dst-cn.test.ts && tsx scripts/regression/clock-adjust.test.ts && tsx scripts/regression/chart-entry.test.ts && tsx scripts/regression/sizhu-lichun-boundary.test.ts && tsx scripts/regression/hongluan-tianxi.test.ts && tsx scripts/regression/famous-hour-consistency.test.ts && tsx scripts/regression/iztro-time-index-boundary.test.ts && tsx scripts/regression/solar-date-exists.test.ts && tsx scripts/regression/gender-validation.test.ts && tsx scripts/regression/natal-dual-sihua-same-palace.test.ts && tsx scripts/regression/neutral-naming.test.ts && tsx scripts/regression/leap-policy-validation.test.ts && tsx scripts/regression/form-true-solar-day.test.ts && tsx scripts/regression/form-equation-of-time.test.tsx && tsx scripts/regression/birthform-birthinfo-consistency.test.ts && tsx scripts/regression/heming-refresh.test.ts && tsx scripts/regression/heming-stream.test.ts && tsx scripts/regression/patterns-sihua-bonus.test.ts && tsx scripts/regression/palace-minor-stars.test.tsx && tsx scripts/regression/patterns-dinggui.test.ts && tsx scripts/regression/patterns-dingfu.test.ts && tsx scripts/regression/patterns-dingpin.test.ts && tsx scripts/regression/patterns-dingza.test.ts && tsx scripts/regression/chart-demo-layout.test.tsx && tsx scripts/regression/shier-shen.test.ts && tsx scripts/regression/view-chart.test.ts && tsx scripts/regression/archive.test.ts && tsx scripts/regression/settings.test.ts && tsx scripts/regression/geng-sihua.test.ts && tsx scripts/regression/ai.test.ts",
+    "test": "tsx scripts/regression/pan-integrity.test.ts && tsx scripts/regression/dst-cn.test.ts && tsx scripts/regression/clock-adjust.test.ts && tsx scripts/regression/chart-entry.test.ts && tsx scripts/regression/sizhu-lichun-boundary.test.ts && tsx scripts/regression/hongluan-tianxi.test.ts && tsx scripts/regression/famous-hour-consistency.test.ts && tsx scripts/regression/iztro-time-index-boundary.test.ts && tsx scripts/regression/solar-date-exists.test.ts && tsx scripts/regression/gender-validation.test.ts && tsx scripts/regression/natal-dual-sihua-same-palace.test.ts && tsx scripts/regression/neutral-naming.test.ts && tsx scripts/regression/leap-policy-validation.test.ts && tsx scripts/regression/form-true-solar-day.test.ts && tsx scripts/regression/form-equation-of-time.test.tsx && tsx scripts/regression/birthform-birthinfo-consistency.test.ts && tsx scripts/regression/heming-refresh.test.ts && tsx scripts/regression/heming-stream.test.ts && tsx scripts/regression/patterns-sihua-bonus.test.ts && tsx scripts/regression/palace-minor-stars.test.tsx && tsx scripts/regression/patterns-dinggui.test.ts && tsx scripts/regression/patterns-dingfu.test.ts && tsx scripts/regression/patterns-dingpin.test.ts && tsx scripts/regression/patterns-dingza.test.ts && tsx scripts/regression/chart-demo-layout.test.tsx && tsx scripts/regression/shier-shen.test.ts && tsx scripts/regression/view-chart.test.ts && tsx scripts/regression/archive.test.ts && tsx scripts/regression/settings.test.ts && tsx scripts/regression/geng-sihua.test.ts && tsx scripts/regression/ai.test.ts && tsx scripts/regression/interp-dataset.test.ts && tsx scripts/regression/interp-archetype.test.ts",
     "format": "prettier --write \"lib/view/**\" \"components/chart/**\" \"components/shell/**\" app/chart/page.tsx app/archive/page.tsx app/settings/page.tsx scripts/regression/view-chart.test.ts \"lib/archive/**\" \"components/archive/**\" scripts/regression/archive.test.ts \"lib/settings/**\" \"lib/ai/**\" app/settings/settings.css components/ThemeProvider.tsx app/layout.tsx scripts/regression/settings.test.ts scripts/regression/geng-sihua.test.ts src-tauri/capabilities/default.json \"components/ai/**\" app/ai/page.tsx scripts/build-ai-index.ts scripts/regression/ai.test.ts scripts/regression/ai-ui.mjs docs/ai-stage-e.md",
     "build:ai-index": "tsx scripts/build-ai-index.ts",
     "prebuild": "npm run build:ai-index",
     "test:ai-ui": "node scripts/regression/ai-ui.mjs",
-    "test:app-ui": "node scripts/regression/app-ui.mjs"
+    "test:app-ui": "node scripts/regression/app-ui.mjs",
+    "build:interp": "node scripts/interp/build-shards.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
@@ -21,6 +22,7 @@
     "@tauri-apps/plugin-fs": "^2.8.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.3.0",
+    "fzstd": "^0.1.1",
     "html2canvas": "^1.4.1",
     "idb": "^8.0.4",
     "iztro": "^2.5.8",

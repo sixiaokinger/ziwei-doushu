@@ -9,3 +9,5 @@ dist/
 *.tsbuildinfo
 .DS_Store
 node_modules
+.cache/
+public/interp-v4/
