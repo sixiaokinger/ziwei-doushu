@@ -99,9 +99,14 @@ try {
     Object.defineProperty(visualViewport, 'height', { configurable: true, value: 420 });
     visualViewport.dispatchEvent(new Event('resize'));
   });
-  await page.waitForFunction(() => document.querySelector('dialog[open]')?.getBoundingClientRect().bottom <= 421);
+  await page.waitForFunction(
+    () => document.querySelector('dialog[open]')?.getBoundingClientRect().bottom <= 421,
+  );
   const saveBox = await dialog.getByRole('button', { name: '保存档案', exact: true }).boundingBox();
-  assert.ok(saveBox.y >= 0 && saveBox.y + saveBox.height <= 421, 'dialog save action must fit above the keyboard');
+  assert.ok(
+    saveBox.y >= 0 && saveBox.y + saveBox.height <= 421,
+    'dialog save action must fit above the keyboard',
+  );
   await page.evaluate(() => {
     delete visualViewport.height;
     visualViewport.dispatchEvent(new Event('resize'));
@@ -130,20 +135,41 @@ try {
   assert.equal(await page.locator('#heming-A').getByLabel('姓名（可选）').inputValue(), '沈清和');
   await page.getByLabel('乙方档案', { exact: true }).selectOption('visual-a');
   const requests = [];
-  await page.route('**/api/heming', (route) => {
+  await page.route('https://api.deepseek.com/chat/completions', (route) => {
     requests.push(route.request().postDataJSON());
     return route.fulfill({
       contentType: 'text/event-stream',
-      body: `data: ${JSON.stringify({ delta: { text: '**相处重点**\n\n沟通节奏与共同目标值得先说清楚。' } })}\n\ndata: [DONE]\n\n`,
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content: '**相处重点**\n\n沟通节奏与共同目标值得先说清楚。' } }] })}\n\ndata: [DONE]\n\n`,
     });
   });
   await page.getByRole('button', { name: '开始合盘分析' }).click();
+  await page.getByRole('alert').filter({ hasText: '请先到设置填写 API Key' }).waitFor();
+  assert.equal(
+    await page.getByRole('link', { name: '打开设置' }).getAttribute('href'),
+    '/settings/',
+  );
+  assert.equal(requests.length, 0);
+  await page.evaluate(() => {
+    const settings = JSON.parse(localStorage.getItem('ziwei-settings'));
+    settings.ai.apiKey = 'sk-fake-test-only';
+    localStorage.setItem('ziwei-settings', JSON.stringify(settings));
+    window.dispatchEvent(new Event('ziwei-settings-changed'));
+  });
+  await page.getByRole('button', { name: '开始合盘分析' }).click();
   await page.getByText('沟通节奏与共同目标值得先说清楚。', { exact: true }).waitFor();
-  assert.equal(requests[0].chartA.birthInfo.name, '沈清和');
-  assert.equal(requests[0].chartB.birthInfo.name, '林知远');
+  assert.ok(requests[0].messages[1].content.includes('人物：沈清和'));
+  assert.ok(requests[0].messages[1].content.includes('人物：林知远'));
+  assert.equal(requests[0].model, 'deepseek-flash');
+  assert.equal(requests[0].thinking.type, 'disabled');
   await page.getByLabel('继续聊聊这段关系').fill('沟通建议');
   await page.getByRole('button', { name: '追问', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('#heming-question')?.disabled === false);
+
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].messages.at(-1).content, '沟通建议');
+  assert.ok(
+    requests[1].messages.some((m) => m.role === 'assistant' && m.content.includes('沟通节奏')),
+  );
 
   await page.goto(`${origin}/settings`);
   await page
@@ -197,10 +223,28 @@ try {
           (theme) => document.documentElement.getAttribute('data-theme') === theme,
           theme,
         );
-        await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1, undefined, { timeout: 3000 }).catch(async () => {
-          await page.screenshot({ path: `${output}/overflow-failure.png`, fullPage: true });
-          console.log(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 12).map(e => ({ tag: e.tagName, cls: String(e.className), width: e.getBoundingClientRect().width, right: e.getBoundingClientRect().right }))));
-        });
+        await page
+          .waitForFunction(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+            undefined,
+            { timeout: 3000 },
+          )
+          .catch(async () => {
+            await page.screenshot({ path: `${output}/overflow-failure.png`, fullPage: true });
+            console.log(
+              await page.evaluate(() =>
+                [...document.querySelectorAll('body *')]
+                  .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
+                  .slice(0, 12)
+                  .map((e) => ({
+                    tag: e.tagName,
+                    cls: String(e.className),
+                    width: e.getBoundingClientRect().width,
+                    right: e.getBoundingClientRect().right,
+                  })),
+              ),
+            );
+          });
         const layout = await page.evaluate(() => ({
           width: innerWidth,
           scrollWidth: document.documentElement.scrollWidth,

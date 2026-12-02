@@ -7,6 +7,9 @@ import { Check, LoaderCircle, Sparkles, Users } from 'lucide-react';
 import PageHeading from '@/components/shell/PageHeading';
 import { useArchive } from '@/lib/archive/useArchive';
 import BirthForm, { type BirthFormState } from '@/components/BirthForm';
+import { useSettings } from '@/lib/settings/useSettings';
+import { streamChat } from '@/lib/ai/client';
+import { buildHemingMessages } from '@/lib/ai/heming-prompt';
 import { formToBirthInfo } from '@/lib/ziwei/share';
 import { generateChart as buildChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart } from '@/lib/ziwei/types';
@@ -26,6 +29,7 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
 
 export default function HemingPage() {
   const archive = useArchive();
+  const { settings } = useSettings();
   const [side, setSide] = useState<'A' | 'B'>('A');
   const [selectedA, setSelectedA] = useState('');
   const [selectedB, setSelectedB] = useState('');
@@ -50,9 +54,10 @@ export default function HemingPage() {
   const [analysis, setAnalysis] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [question, setQuestion] = useState('');
-  const [analysisError, setAnalysisError] = useState(false);
-  // 开源版不含 /api/heming：接口 404 时单独说明，而不是让用户反复重试
-  const [apiMissing, setApiMissing] = useState(false);
+  const [analysisError, setAnalysisError] = useState('');
+  const abort = useRef<AbortController>();
+  const previous = useRef<{ answer: string; question?: string; forms: string }>();
+  useEffect(() => () => abort.current?.abort(), []);
   const [formError, setFormError] = useState<string | null>(null);
   const analysisRef = useRef<HTMLDivElement>(null);
 
@@ -80,14 +85,22 @@ export default function HemingPage() {
   // ─── 统一入口：起盘 + 合盘分析 ─────────────────────────────
   const runAnalysis = useCallback(
     async (q?: string) => {
+      if (abort.current) return;
+      setAnalysisError('');
       setFormError(null);
+      if (!settings.ai.apiKey.trim()) {
+        setAnalysisError('请先到设置填写 API Key。');
+        return;
+      }
       if (!isFormReady(formA) || !isFormReady(formB)) {
         setFormError('请先填写双方完整出生信息');
         return;
       }
+      const controller = new AbortController();
+      abort.current = controller;
       setAnalyzing(true);
       setAnalysis('');
-      setAnalysisError(false);
+      const forms = JSON.stringify([formA, formB]);
 
       try {
         // 每次按当前表单起盘，避免编辑出生信息后复用旧盘。
@@ -96,61 +109,51 @@ export default function HemingPage() {
           generateChart(formToBirthInfo(formB!)),
         ]);
         if (!cA || !cB) {
-          setAnalysisError(true);
-          setAnalyzing(false);
-          return;
+          throw new Error('无法生成命盘，请检查双方出生信息。');
         }
         setChartA(cA);
         setChartB(cB);
 
-        const res = await fetch('/api/heming', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chartA: cA, chartB: cB, question: q ?? undefined }),
-        });
-        if (res.status === 404) {
-          setApiMissing(true);
-          throw new Error('api-missing');
-        }
-        if (!res.ok || !res.body) throw new Error();
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
+        if (controller.signal.aborted) return;
+        const history = previous.current?.forms === forms ? previous.current : undefined;
         let text = '';
-        let pendingLine = '';
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          pendingLine += decoder.decode(value, { stream: true });
-          const lines = pendingLine.split('\n');
-          pendingLine = lines.pop() ?? '';
-          for (const rawLine of lines) {
-            const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-            if (!line.startsWith('data: ')) continue;
-            const data = line.slice(6);
-            if (data === '[DONE]') break;
-            try {
-              const delta = JSON.parse(data).delta?.text ?? '';
-              text += delta;
-              setAnalysis(text);
-            } catch {
-              /* skip */
-            }
-          }
-        }
+        await streamChat({
+          ...settings.ai,
+          model: settings.ai.model,
+          thinking: false,
+          messages: buildHemingMessages({
+            chartA: cA,
+            chartB: cB,
+            nameA: formA?.name,
+            nameB: formB?.name,
+            question: q,
+            previousAnalysis: history?.answer,
+            previousQuestion: history?.question,
+          }),
+          signal: controller.signal,
+          onDelta: (delta, reasoning) => {
+            if (reasoning || controller.signal.aborted) return;
+            text += delta;
+            setAnalysis(text);
+          },
+        });
+        if (controller.signal.aborted) return;
+        if (!text.trim()) throw new Error('模型未返回回答，请重试。');
+        previous.current = { answer: text, question: q, forms };
         // scroll to analysis
         setTimeout(
           () => analysisRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
           100,
         );
-      } catch {
-        setAnalysisError(true);
+      } catch (e) {
+        if (!controller.signal.aborted)
+          setAnalysisError(e instanceof Error ? e.message : '请求失败，请重试。');
       } finally {
-        setAnalyzing(false);
+        abort.current = undefined;
+        if (!controller.signal.aborted) setAnalyzing(false);
       }
     },
-    [formA, formB, generateChart],
+    [formA, formB, generateChart, settings.ai],
   );
 
   // Presentation
@@ -279,17 +282,10 @@ export default function HemingPage() {
         {analysis && <AiContent text={analysis} streaming={analyzing} />}
         {analysisError && (
           <p className="ui-error" role="alert">
-            {apiMissing ? (
-              <>
-                合盘分析服务暂不可用。你仍可在
-                <Link href="/chart" className="underline">
-                  排盘页
-                </Link>
-                查看个人命盘。
-              </>
-            ) : (
-              '分析暂时不可用，请检查出生信息后重试。'
-            )}
+            {analysisError}{' '}
+            <Link href="/settings" className="underline">
+              打开设置
+            </Link>
           </p>
         )}
       </section>
